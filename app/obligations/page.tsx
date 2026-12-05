@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function ObligationsPocPage() {
+async function ObligationsList() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -9,7 +10,7 @@ export default async function ObligationsPocPage() {
 
   if (!user) {
     return (
-      <main className="mx-auto max-w-2xl p-8 space-y-4">
+      <div className="space-y-4">
         <h1 className="text-2xl font-bold">Atoll Admin — PoC</h1>
         <p className="text-sm text-gray-600">
           You are not signed in. Go back to the home page and sign in as{" "}
@@ -21,17 +22,19 @@ export default async function ObligationsPocPage() {
         >
           Go to Home / Sign In
         </Link>
-      </main>
+      </div>
     );
   }
 
   const { data: obligations, error } = await supabase
     .from("obligations")
-    .select("id, title, asset_name, category, primary_due_date, status, evidence_location")
+    .select(
+      "id, title, asset_name, category, primary_due_date, status, evidence_location"
+    )
     .order("primary_due_date", { ascending: true });
 
   return (
-    <main className="mx-auto max-w-3xl p-8 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between border-b pb-4">
         <div>
           <h1 className="text-2xl font-bold">Atoll Admin — Obligations PoC</h1>
@@ -68,6 +71,18 @@ export default async function ObligationsPocPage() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+export default function ObligationsPocPage() {
+  return (
+    <main className="mx-auto max-w-3xl p-8">
+      <Suspense
+        fallback={<p className="text-sm text-gray-500">Loading obligations...</p>}
+      >
+        <ObligationsList />
+      </Suspense>
     </main>
   );
 }

@@ -1,58 +1,88 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
-import Link from "next/link";
 import { Suspense } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Home() {
+async function ObligationsList() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">Atoll Admin — PoC</h1>
+        <p className="text-sm text-gray-600">
+          You are not signed in. Go back to the home page and sign in as{" "}
+          <code>owner.a@test.local</code> or <code>owner.b@test.local</code>.
+        </p>
+        <Link
+          href="/"
+          className="inline-block rounded bg-black px-4 py-2 text-sm text-white"
+        >
+          Go to Home / Sign In
+        </Link>
+      </div>
+    );
+  }
+
+  const { data: obligations, error } = await supabase
+    .from("obligations")
+    .select(
+      "id, title, asset_name, category, primary_due_date, status, evidence_location"
+    )
+    .order("primary_due_date", { ascending: true });
+
   return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between border-b pb-4">
+        <div>
+          <h1 className="text-2xl font-bold">Atoll Admin — Obligations PoC</h1>
+          <p className="text-sm text-gray-600">Signed in as: {user.email}</p>
+        </div>
+        <Link href="/" className="text-sm underline">
+          Back to Home
+        </Link>
+      </div>
+
+      {error && (
+        <div className="rounded border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+          Database error: {error.message}
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {obligations?.map((item) => (
+          <div key={item.id} className="rounded-lg border p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">{item.title}</h2>
+              <span className="rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800">
+                Due: {item.primary_due_date}
+              </span>
             </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
+            <p className="mt-1 text-sm text-gray-600">
+              Asset: {item.asset_name} • Category: {item.category}
+            </p>
+            {item.evidence_location && (
+              <p className="mt-1 text-xs text-gray-500">
+                Evidence: {item.evidence_location}
+              </p>
             )}
           </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
-          <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
-          </main>
-        </div>
-
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
-          </p>
-          <ThemeSwitcher />
-        </footer>
+        ))}
       </div>
+    </div>
+  );
+}
+
+export default function ObligationsPocPage() {
+  return (
+    <main className="mx-auto max-w-3xl p-8">
+      <Suspense
+        fallback={<p className="text-sm text-gray-500">Loading obligations...</p>}
+      >
+        <ObligationsList />
+      </Suspense>
     </main>
   );
 }
