@@ -34,3 +34,48 @@ export function formatDateShort(dateStr: string | null): string {
     timeZone: "UTC",
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
+
+export function addRecurrenceInterval(
+  baseDateStr: string,
+  interval: number | null,
+  unit: string | null
+): string {
+  if (!baseDateStr || !interval || !unit) return "";
+  const [y, m, d] = baseDateStr.split("-").map(Number);
+  if (!y || !m || !d) return "";
+
+  const dt = new Date(Date.UTC(y, m - 1, d));
+
+  if (unit === "days") {
+    dt.setUTCDate(dt.getUTCDate() + interval);
+  } else if (unit === "weeks") {
+    dt.setUTCDate(dt.getUTCDate() + interval * 7);
+  } else if (unit === "months") {
+    const targetMonth = dt.getUTCMonth() + interval;
+    const targetYear = dt.getUTCFullYear() + Math.floor(targetMonth / 12);
+    const normMonth = ((targetMonth % 12) + 12) % 12;
+    const maxDay = new Date(Date.UTC(targetYear, normMonth + 1, 0)).getUTCDate();
+    dt.setUTCFullYear(targetYear, normMonth, Math.min(d, maxDay));
+  } else if (unit === "years") {
+    const targetYear = dt.getUTCFullYear() + interval;
+    const maxDay = new Date(Date.UTC(targetYear, m, 0)).getUTCDate();
+    dt.setUTCFullYear(targetYear, m - 1, Math.min(d, maxDay));
+  } else {
+    return "";
+  }
+
+  const yyyy = String(dt.getUTCFullYear()).padStart(4, "0");
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export function isSafeHttpUrl(value: string | null): boolean {
+  if (!value) return false;
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}

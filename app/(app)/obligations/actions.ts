@@ -4,9 +4,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
+import { formatDateShort } from "@/lib/dates";
 
 export type ObligationActionState = {
   error: string | null;
+};
+
+export type RenewalActionState = {
+  error: string | null;
+  message?: string | null;
+  completedTick?: number;
 };
 
 function cleanDate(val: FormDataEntryValue | null): string | null {
@@ -125,7 +132,9 @@ export async function saveObligation(
     reminders_paused: remindersPaused,
   };
 
-  if (!obligationId) {
+  let targetId = obligationId;
+
+  if (!targetId) {
     if (status === "active") {
       const { count } = await supabase
         .from("obligations")
@@ -151,12 +160,13 @@ export async function saveObligation(
       .single();
 
     if (error) return { error: error.message };
+    targetId = created.id;
 
     await supabase.from("activity_logs").insert({
       workspace_id: ctx.workspace.id,
       actor_user_id: ctx.user.id,
       entity_type: "obligation",
-      entity_id: created.id,
+      entity_id: targetId,
       action: "created",
       summary: `Created obligation "${title}"`,
     });
@@ -164,7 +174,7 @@ export async function saveObligation(
     const { error } = await supabase
       .from("obligations")
       .update(payload)
-      .eq("id", obligationId)
+      .eq("id", targetId)
       .eq("workspace_id", ctx.workspace.id);
 
     if (error) return { error: error.message };
@@ -173,7 +183,7 @@ export async function saveObligation(
       workspace_id: ctx.workspace.id,
       actor_user_id: ctx.user.id,
       entity_type: "obligation",
-      entity_id: obligationId,
+      entity_id: targetId,
       action: "updated",
       summary: `Updated obligation "${title}"`,
     });
@@ -181,11 +191,185 @@ export async function saveObligation(
 
   revalidatePath("/dashboard");
   revalidatePath("/obligations");
+  revalidatePath(`/obligations/${targetId}`);
   revalidatePath("/assets");
-  redirect("/obligations");
+  redirect(`/obligations/${targetId}`);
 }
 
-export async function archiveObligation(obligationId: string) {
+export async function completeOrRenewObligation(
+  prevState: RenewalActionState,
+  formData: FormData
+): Promise<RenewalActionState> {
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return { error: "Workspace not found." };
+  if (ctx.role !== "owner" && ctx.role !== "admin") {
+    return { error: "Only Owners and Administrators can record renewals or completions." };
+  }
+
+  const obligationId = cleanText(formData.get("obligationId"));
+  const outcome = String(formData.get("outcome") ?? "renewed").trim();
+  const completedDate = cleanDate(formData.get("completed_date"));
+  const nextDueDate = cleanDate(formData.get("next_due_date"));
+  const nextEffectiveDate = cleanDate(formData.get("next_effective_date"));
+  const nextNoticeDeadline = cleanDate(formData.get("next_notice_deadline"));
+  const newEvidenceLocation = cleanText(formData.get("new_evidence_location"));
+  const notes = cleanText(formData.get("notes"));
+
+  if (!obligationId) return { error: "Missing obligation ID." };
+  if (!["renewed", "completed", "cancelled"].includes(outcome)) {
+    return { error: "Invalid outcome selected." };
+  }
+  if (outcome === "renewed" && !nextDueDate) {
+    return { error: "Please enter the Next Due / Expiry Date to start the renewed cycle." };
+  }
+
+  const supabase = await createClient();
+  const { data: existing, error: fetchError } = await supabase
+    .from("obligations")
+    .select(
+      "id, title, asset_id, effective_date, primary_due_date, evidence_location, current_cycle_number"
+    )
+    .eq("id", obligationId)
+    .eq("workspace_id", ctx.workspace.id)
+    .single();
+
+  if (fetchError || !existing) {
+    return { error: "Obligation not found." };
+  }
+
+  const completedIso = completedDate
+    ? new Date(`${completedDate}T12:00:00Z`).toISOString()
+    : new Date().toISOString();
+
+  const { error: cycleError } = await supabase.from("obligation_cycles").insert({
+    workspace_id: ctx.workspace.id,
+    obligation_id: existing.id,
+    cycle_number: existing.current_cycle_number,
+    effective_date: existing.effective_date,
+    due_date: existing.primary_due_date,
+    completed_at: completedIso,
+    completed_by: ctx.user.id,
+    outcome,
+    evidence_location: existing.evidence_location,
+    notes,
+  });
+
+  if (cycleError) {
+    return { error: `Could not save renewal history: ${cycleError.message}` };
+  }
+
+  let summary = "";
+  let successMsg = "";
+
+  if (outcome === "renewed") {
+    const nextCycle = existing.current_cycle_number + 1;
+    const { error: updateError } = await supabase
+      .from("obligations")
+      .update({
+        status: "active",
+        current_cycle_number: nextCycle,
+        effective_date: nextEffectiveDate ?? completedDate ?? existing.effective_date,
+        primary_due_date: nextDueDate,
+        notice_deadline: nextNoticeDeadline,
+        evidence_location: newEvidenceLocation ?? existing.evidence_location,
+        reminders_paused: false,
+      })
+      .eq("id", existing.id)
+      .eq("workspace_id", ctx.workspace.id);
+
+    if (updateError) return { error: updateError.message };
+
+    summary = `Renewed "${existing.title}" (Cycle ${existing.current_cycle_number} -> Cycle ${nextCycle}, next due ${formatDateShort(nextDueDate)})`;
+    successMsg = `Cycle ${existing.current_cycle_number} archived to history. Active schedule advanced to Cycle ${nextCycle} (${formatDateShort(nextDueDate)}).`;
+  } else if (outcome === "completed") {
+    const fallbackDue =
+      existing.primary_due_date ?? completedDate ?? new Date().toISOString().slice(0, 10);
+    const { error: updateError } = await supabase
+      .from("obligations")
+      .update({
+        status: "completed",
+        primary_due_date: fallbackDue,
+        evidence_location: newEvidenceLocation ?? existing.evidence_location,
+        reminders_paused: true,
+      })
+      .eq("id", existing.id)
+      .eq("workspace_id", ctx.workspace.id);
+
+    if (updateError) return { error: updateError.message };
+
+    summary = `Marked "${existing.title}" as completed (Cycle ${existing.current_cycle_number})`;
+    successMsg = "Marked as completed. Past record saved to history and future reminders stopped.";
+  } else {
+    const { error: updateError } = await supabase
+      .from("obligations")
+      .update({
+        status: "cancelled",
+        reminders_paused: true,
+      })
+      .eq("id", existing.id)
+      .eq("workspace_id", ctx.workspace.id);
+
+    if (updateError) return { error: updateError.message };
+
+    summary = `Cancelled "${existing.title}" (Cycle ${existing.current_cycle_number})`;
+    successMsg = "Marked as cancelled and future reminders stopped.";
+  }
+
+  await supabase.from("activity_logs").insert({
+    workspace_id: ctx.workspace.id,
+    actor_user_id: ctx.user.id,
+    entity_type: "obligation",
+    entity_id: existing.id,
+    action: outcome,
+    summary,
+  });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/obligations");
+  revalidatePath(`/obligations/${existing.id}`);
+  if (existing.asset_id) revalidatePath(`/assets/${existing.asset_id}`);
+
+  return {
+    error: null,
+    message: successMsg,
+    completedTick: (prevState.completedTick ?? 0) + 1,
+  };
+}
+
+export async function toggleRemindersPause(
+  obligationId: string,
+  currentlyPaused: boolean
+): Promise<void> {
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return;
+  if (ctx.role !== "owner" && ctx.role !== "admin") return;
+
+  const nextPaused = !currentlyPaused;
+  const supabase = await createClient();
+  const { data: ob } = await supabase
+    .from("obligations")
+    .update({ reminders_paused: nextPaused })
+    .eq("id", obligationId)
+    .eq("workspace_id", ctx.workspace.id)
+    .select("title")
+    .single();
+
+  if (ob) {
+    await supabase.from("activity_logs").insert({
+      workspace_id: ctx.workspace.id,
+      actor_user_id: ctx.user.id,
+      entity_type: "obligation",
+      entity_id: obligationId,
+      action: nextPaused ? "reminders_paused" : "reminders_resumed",
+      summary: `${nextPaused ? "Paused" : "Resumed"} reminders for "${ob.title}"`,
+    });
+  }
+
+  revalidatePath(`/obligations/${obligationId}`);
+  revalidatePath("/dashboard");
+}
+
+export async function archiveObligation(obligationId: string): Promise<void> {
   const ctx = await getActiveWorkspaceContext();
   if (!ctx?.workspace) return;
   if (ctx.role !== "owner" && ctx.role !== "admin") return;

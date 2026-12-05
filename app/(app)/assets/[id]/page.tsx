@@ -101,7 +101,7 @@ async function AssetDetailContent({
               <div key={ob.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
                   <Link
-                    href={`/obligations/${ob.id}/edit`}
+                    href={`/obligations/${ob.id}`}
                     className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
                   >
                     {ob.title}

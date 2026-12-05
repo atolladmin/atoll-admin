@@ -86,7 +86,7 @@ export function ObligationForm({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Link href="/obligations" className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline">
+          <Link href={existing ? `/obligations/${existing.id}` : "/obligations"} className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline">
             ← Back to Obligations
           </Link>
           <h1 className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
@@ -488,7 +488,7 @@ export function ObligationForm({
 
         <div className="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-4">
           <Link
-            href="/obligations"
+            href={existing ? `/obligations/${existing.id}` : "/obligations"}
             className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-secondary)]"
           >
             Cancel

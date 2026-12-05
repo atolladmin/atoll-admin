@@ -187,7 +187,7 @@ export function ObligationsRegisterClient({
                   <tr key={item.id} className="transition hover:bg-[var(--bg-elevated)]">
                     <td className="px-4 py-3">
                       <Link
-                        href={`/obligations/${item.id}/edit`}
+                        href={`/obligations/${item.id}`}
                         className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
                       >
                         {item.title}
