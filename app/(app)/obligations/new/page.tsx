@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
-import { getWorkspaceAssetsAndMembers } from "@/lib/obligations";
+import { getWorkspaceAssetsAndMembers } from "@/lib/obligations.server";
 import { ObligationForm } from "@/components/obligation-form";
 
 async function NewObligationLoader({

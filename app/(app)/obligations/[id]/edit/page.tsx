@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
-import { getWorkspaceAssetsAndMembers } from "@/lib/obligations";
+import { getWorkspaceAssetsAndMembers } from "@/lib/obligations.server";
 import { ObligationForm, type ExistingObligation } from "@/components/obligation-form";
 
 async function EditObligationLoader({

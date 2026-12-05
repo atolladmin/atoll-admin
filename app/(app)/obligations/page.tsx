@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
-import { getWorkspaceAssetsAndMembers } from "@/lib/obligations";
+import { getWorkspaceAssetsAndMembers } from "@/lib/obligations.server";
 import { getTodayInTimezone } from "@/lib/dates";
 import {
   ObligationsRegisterClient,
