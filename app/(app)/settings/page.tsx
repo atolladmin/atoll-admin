@@ -1,13 +1,38 @@
+import { Suspense } from "react";
+import { createClient } from "@/lib/supabase/server";
+import { getActiveWorkspaceContext } from "@/lib/workspace";
+import { NotificationSettingsPanel } from "@/components/notification-settings-panel";
+
+async function SettingsLoader() {
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return null;
+
+  const supabase = await createClient();
+  const { data: settings } = await supabase
+    .from("user_notification_settings")
+    .select("email_enabled, telegram_enabled, telegram_chat_id, telegram_username")
+    .eq("user_id", ctx.user.id)
+    .single();
+
+  return (
+    <NotificationSettingsPanel
+      userEmail={ctx.user.email}
+      workspaceName={ctx.workspace.name}
+      timezone={ctx.workspace.timezone}
+      emailEnabled={settings?.email_enabled ?? true}
+      telegramEnabled={settings?.telegram_enabled ?? false}
+      telegramConnected={Boolean(settings?.telegram_chat_id)}
+      telegramUsername={settings?.telegram_username ?? null}
+    />
+  );
+}
+
 export default function SettingsPage() {
   return (
-    <div
-      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6"
-      style={{ boxShadow: "var(--card-shadow)" }}
+    <Suspense
+      fallback={<p className="text-sm text-[var(--text-secondary)]">Loading settings...</p>}
     >
-      <h1 className="text-2xl font-bold text-[var(--text-primary)]">Settings & Notifications</h1>
-      <p className="mt-2 text-sm text-[var(--text-secondary)]">
-        Telegram 2-click connect, Email alert toggles, and Google Calendar setup arrive in Milestones 4.6–4.7.
-      </p>
-    </div>
+      <SettingsLoader />
+    </Suspense>
   );
 }

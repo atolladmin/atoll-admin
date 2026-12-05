@@ -1,0 +1,167 @@
+"use server";
+
+import crypto from "crypto";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { getActiveWorkspaceContext } from "@/lib/workspace";
+
+export type SettingsActionState = {
+  error: string | null;
+  message?: string | null;
+  connectUrl?: string | null;
+};
+
+export async function updateNotificationPreferences(
+  _prevState: SettingsActionState,
+  formData: FormData
+): Promise<SettingsActionState> {
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return { error: "Workspace not found." };
+
+  const emailEnabled = formData.get("email_enabled") === "on";
+  const telegramEnabled = formData.get("telegram_enabled") === "on";
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("user_notification_settings")
+    .update({
+      email_enabled: emailEnabled,
+      telegram_enabled: telegramEnabled,
+    })
+    .eq("user_id", ctx.user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/settings");
+  return { error: null, message: "Notification preferences saved." };
+}
+
+export async function generateTelegramConnectLink(): Promise<SettingsActionState> {
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return { error: "Workspace not found." };
+
+  const botUsername = (process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, "");
+  if (!botUsername) {
+    return {
+      error: "NEXT_PUBLIC_TELEGRAM_BOT_USERNAME is not configured yet in environment variables.",
+    };
+  }
+
+  const token = crypto.randomBytes(16).toString("hex");
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("user_notification_settings")
+    .update({
+      telegram_connect_token: token,
+      telegram_token_expires_at: expiresAt,
+    })
+    .eq("user_id", ctx.user.id);
+
+  if (error) return { error: error.message };
+
+  const connectUrl = `https://t.me/${botUsername}?start=${token}`;
+  revalidatePath("/settings");
+  return {
+    error: null,
+    connectUrl,
+    message: "Connection link ready (expires in 15 minutes). Click Open Telegram below and tap Start.",
+  };
+}
+
+export async function disconnectTelegram(): Promise<void> {
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return;
+
+  const supabase = await createClient();
+  await supabase
+    .from("user_notification_settings")
+    .update({
+      telegram_enabled: false,
+      telegram_chat_id: null,
+      telegram_username: null,
+      telegram_connect_token: null,
+      telegram_token_expires_at: null,
+    })
+    .eq("user_id", ctx.user.id);
+
+  revalidatePath("/settings");
+}
+
+export async function sendTestAlert(
+  _prevState: SettingsActionState
+): Promise<SettingsActionState> {
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return { error: "Workspace not found." };
+
+  const supabase = await createClient();
+  const { data: settings } = await supabase
+    .from("user_notification_settings")
+    .select("email_enabled, telegram_enabled, telegram_chat_id")
+    .eq("user_id", ctx.user.id)
+    .single();
+
+  if (!settings) return { error: "Notification settings not found." };
+
+  const results: string[] = [];
+  const errors: string[] = [];
+  const messageText =
+    `Atoll Admin — Test Alert\n` +
+    `Workspace: ${ctx.workspace.name}\n` +
+    `Your notification channel is connected and working.`;
+
+  if (settings.telegram_enabled && settings.telegram_chat_id) {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    if (!token) {
+      errors.push("Telegram: TELEGRAM_BOT_TOKEN missing.");
+    } else {
+      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: settings.telegram_chat_id,
+          text: messageText,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const data = await res.json();
+      if (res.ok && data?.ok) results.push("Telegram alert sent");
+      else errors.push(`Telegram failed: ${data?.description ?? res.status}`);
+    }
+  }
+
+  if (settings.email_enabled && ctx.user.email) {
+    const resendKey = process.env.RESEND_API_KEY;
+    if (!resendKey) {
+      errors.push("Email: RESEND_API_KEY missing.");
+    } else {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: "Atoll Admin <onboarding@resend.dev>",
+          to: [ctx.user.email],
+          subject: `Test Alert — ${ctx.workspace.name}`,
+          text: messageText,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const data = await res.json();
+      if (res.ok) results.push(`Email sent to ${ctx.user.email}`);
+      else errors.push(`Email skipped/failed: ${data?.message ?? res.status}`);
+    }
+  }
+
+  if (results.length === 0 && errors.length === 0) {
+    return { error: "Enable Email or connect Telegram first to send a test alert." };
+  }
+
+  return {
+    error: errors.length > 0 ? errors.join(" | ") : null,
+    message: results.length > 0 ? results.join(" • ") : null,
+  };
+}
