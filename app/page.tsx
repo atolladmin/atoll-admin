@@ -1,88 +1,49 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { getActiveWorkspaceContext } from "@/lib/workspace";
 
-async function ObligationsList() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Atoll Admin — PoC</h1>
-        <p className="text-sm text-gray-600">
-          You are not signed in. Go back to the home page and sign in as{" "}
-          <code>owner.a@test.local</code> or <code>owner.b@test.local</code>.
-        </p>
-        <Link
-          href="/"
-          className="inline-block rounded bg-black px-4 py-2 text-sm text-white"
-        >
-          Go to Home / Sign In
-        </Link>
-      </div>
-    );
+async function HomeGate() {
+  const ctx = await getActiveWorkspaceContext();
+  if (ctx) {
+    redirect(ctx.workspace ? "/dashboard" : "/onboarding");
   }
 
-  const { data: obligations, error } = await supabase
-    .from("obligations")
-    .select(
-      "id, title, asset_name, category, primary_due_date, status, evidence_location"
-    )
-    .order("primary_due_date", { ascending: true });
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h1 className="text-2xl font-bold">Atoll Admin — Obligations PoC</h1>
-          <p className="text-sm text-gray-600">Signed in as: {user.email}</p>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-slate-900">
+      <div className="w-full max-w-md rounded-xl border bg-white p-8 text-center shadow-sm">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Atoll Admin
+        </p>
+        <h1 className="mt-2 text-2xl font-bold">
+          Business Documents. Obligations. Deadlines.
+        </h1>
+        <p className="mt-2 text-sm text-slate-600">
+          Track licences, vessel certificates, insurance, leases, and recurring deadlines across your properties and vessels.
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <Link
+            href="/auth/login"
+            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/auth/sign-up"
+            className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+          >
+            Create account
+          </Link>
         </div>
-        <Link href="/" className="text-sm underline">
-          Back to Home
-        </Link>
       </div>
-
-      {error && (
-        <div className="rounded border border-red-300 bg-red-50 p-4 text-sm text-red-700">
-          Database error: {error.message}
-        </div>
-      )}
-
-      <div className="space-y-3">
-        {obligations?.map((item) => (
-          <div key={item.id} className="rounded-lg border p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">{item.title}</h2>
-              <span className="rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800">
-                Due: {item.primary_due_date}
-              </span>
-            </div>
-            <p className="mt-1 text-sm text-gray-600">
-              Asset: {item.asset_name} • Category: {item.category}
-            </p>
-            {item.evidence_location && (
-              <p className="mt-1 text-xs text-gray-500">
-                Evidence: {item.evidence_location}
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
+    </main>
   );
 }
 
-export default function ObligationsPocPage() {
+export default function HomePage() {
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <Suspense
-        fallback={<p className="text-sm text-gray-500">Loading obligations...</p>}
-      >
-        <ObligationsList />
-      </Suspense>
-    </main>
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+      <HomeGate />
+    </Suspense>
   );
 }
