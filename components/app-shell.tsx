@@ -88,7 +88,7 @@ export function AppShell({
 
             <div className="flex items-center gap-3">
               <Link
-                href="/obligations?new=1"
+                href="/obligations/new"
                 className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
               >
                 + Add Obligation

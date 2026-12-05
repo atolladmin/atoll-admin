@@ -1,0 +1,146 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { getActiveWorkspaceContext } from "@/lib/workspace";
+import { ASSET_TYPE_LABELS } from "@/lib/templates";
+import { formatDateShort } from "@/lib/dates";
+
+async function AssetDetailContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return null;
+
+  const supabase = await createClient();
+  const [assetRes, obsRes] = await Promise.all([
+    supabase
+      .from("assets")
+      .select("id, name, asset_type, reference_code, location, notes, status")
+      .eq("id", id)
+      .eq("workspace_id", ctx.workspace.id)
+      .single(),
+    supabase
+      .from("obligations")
+      .select("id, title, category, status, primary_due_date, notice_deadline, evidence_location")
+      .eq("workspace_id", ctx.workspace.id)
+      .eq("asset_id", id)
+      .order("primary_due_date", { ascending: true, nullsFirst: false }),
+  ]);
+
+  const asset = assetRes.data;
+  if (!asset) {
+    return (
+      <div className="rounded-xl border bg-white p-6">
+        <p className="text-sm text-slate-600">Asset not found.</p>
+        <Link href="/assets" className="mt-3 inline-block text-sm font-medium underline">
+          ← Back to Assets
+        </Link>
+      </div>
+    );
+  }
+
+  const obligations = (obsRes.data ?? []) as {
+    id: string;
+    title: string;
+    category: string;
+    status: string;
+    primary_due_date: string | null;
+    notice_deadline: string | null;
+    evidence_location: string | null;
+  }[];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <Link href="/assets" className="text-xs font-medium text-slate-500 hover:underline">
+            ← Back to Assets
+          </Link>
+          <h1 className="mt-1 text-2xl font-bold">{asset.name}</h1>
+          <p className="text-sm text-slate-600">
+            {ASSET_TYPE_LABELS[asset.asset_type] ?? asset.asset_type}
+            {asset.location ? ` • ${asset.location}` : ""}
+            {asset.reference_code ? ` • Ref: ${asset.reference_code}` : ""}
+          </p>
+        </div>
+
+        {(ctx.role === "owner" || ctx.role === "admin") && (
+          <Link
+            href={`/obligations/new?assetId=${asset.id}`}
+            className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+          >
+            + Add Obligation for {asset.name}
+          </Link>
+        )}
+      </div>
+
+      {asset.notes && (
+        <div className="rounded-xl border bg-white p-4 text-sm text-slate-700">
+          {asset.notes}
+        </div>
+      )}
+
+      <div className="rounded-xl border bg-white p-5 shadow-sm">
+        <h2 className="text-base font-semibold">
+          Linked Obligations ({obligations.length})
+        </h2>
+
+        {obligations.length === 0 ? (
+          <p className="mt-3 text-sm text-slate-500">
+            No obligations linked to this asset yet.
+          </p>
+        ) : (
+          <div className="mt-3 divide-y divide-slate-100">
+            {obligations.map((ob) => (
+              <div key={ob.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div>
+                  <Link
+                    href={`/obligations/${ob.id}/edit`}
+                    className="font-semibold text-slate-900 hover:underline"
+                  >
+                    {ob.title}
+                  </Link>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {ob.category} • Due: {formatDateShort(ob.primary_due_date)}
+                    {ob.notice_deadline ? ` • Notice: ${formatDateShort(ob.notice_deadline)}` : ""}
+                  </p>
+                  {ob.evidence_location && (
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Evidence: {ob.evidence_location}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="rounded bg-slate-100 px-2 py-0.5 text-xs capitalize text-slate-700">
+                    {ob.status}
+                  </span>
+                  <Link
+                    href={`/obligations/${ob.id}/edit`}
+                    className="text-xs font-medium text-slate-700 underline"
+                  >
+                    Edit
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function AssetDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="text-sm text-slate-500">Loading asset...</p>}>
+      <AssetDetailContent params={params} />
+    </Suspense>
+  );
+}

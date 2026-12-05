@@ -124,7 +124,7 @@ async function DashboardContent() {
                       <span className={`rounded px-2 py-0.5 text-xs font-semibold ${badge.cls}`}>
                         {badge.text}
                       </span>
-                      <p className="font-semibold text-slate-900">{item.title}</p>
+                      <Link href={`/obligations/${item.id}/edit`} className="font-semibold text-slate-900 hover:underline">{item.title}</Link>
                     </div>
                     <p className="mt-1 text-xs text-slate-600">
                       {item.assetName} • {item.category} • Due {formatDateShort(item.primary_due_date)}
@@ -147,12 +147,12 @@ async function DashboardContent() {
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="text-base font-semibold">Drafts Waiting for Dates ({drafts.length})</h2>
           <p className="mt-1 text-xs text-slate-500">
-            Drafts do not send reminders until you confirm and enter a due date (editing arrives in Milestone 4.4).
+            Click any draft below to add its due date and activate reminders.
           </p>
           <ul className="mt-3 divide-y divide-slate-100 text-sm">
             {drafts.map((d) => (
               <li key={d.id} className="flex items-center justify-between py-2.5">
-                <span>{d.title}</span>
+                <Link href={`/obligations/${d.id}/edit`} className="font-medium text-slate-900 hover:underline">{d.title}</Link>
                 <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                   {d.category} • Draft
                 </span>
