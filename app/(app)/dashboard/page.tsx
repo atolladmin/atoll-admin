@@ -66,71 +66,106 @@ async function DashboardContent() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Dashboard</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
             {ctx.workspace.name} • Time zone: {ctx.workspace.timezone}
           </p>
         </div>
-        <Link href="/obligations" className="text-sm font-medium text-slate-700 underline">
+        <Link href="/obligations" className="text-sm font-medium text-[var(--accent-primary)] hover:underline">
           View all obligations
         </Link>
       </div>
 
-      {/* Summary Counters */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className={`rounded-xl border p-4 ${overdue.length > 0 ? "border-red-300 bg-red-50" : "bg-white"}`}>
-          <p className="text-xs font-medium uppercase text-slate-500">Overdue</p>
-          <p className={`mt-1 text-3xl font-bold ${overdue.length > 0 ? "text-red-700" : "text-slate-900"}`}>
+        <div
+          className="rounded-xl border p-4"
+          style={{
+            backgroundColor: overdue.length > 0 ? "var(--danger-bg)" : "var(--bg-secondary)",
+            borderColor: overdue.length > 0 ? "var(--danger-border)" : "var(--border-subtle)",
+            boxShadow: "var(--card-shadow)",
+          }}
+        >
+          <p className="text-xs font-medium uppercase text-[var(--text-secondary)]">Overdue</p>
+          <p
+            className="mt-1 text-3xl font-bold"
+            style={{ color: overdue.length > 0 ? "var(--danger-text)" : "var(--text-primary)" }}
+          >
             {overdue.length}
           </p>
         </div>
-        <div className="rounded-xl border bg-white p-4">
-          <p className="text-xs font-medium uppercase text-slate-500">Due in 7 Days</p>
-          <p className="mt-1 text-3xl font-bold text-amber-700">{due7.length}</p>
+        <div
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4"
+          style={{ boxShadow: "var(--card-shadow)" }}
+        >
+          <p className="text-xs font-medium uppercase text-[var(--text-secondary)]">Due in 7 Days</p>
+          <p className="mt-1 text-3xl font-bold text-[var(--warn-text)]">{due7.length}</p>
         </div>
-        <div className="rounded-xl border bg-white p-4">
-          <p className="text-xs font-medium uppercase text-slate-500">Due in 30 Days</p>
-          <p className="mt-1 text-3xl font-bold text-slate-900">{due30.length}</p>
+        <div
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4"
+          style={{ boxShadow: "var(--card-shadow)" }}
+        >
+          <p className="text-xs font-medium uppercase text-[var(--text-secondary)]">Due in 30 Days</p>
+          <p className="mt-1 text-3xl font-bold text-[var(--text-primary)]">{due30.length}</p>
         </div>
-        <div className="rounded-xl border bg-white p-4">
-          <p className="text-xs font-medium uppercase text-slate-500">Active Total</p>
-          <p className="mt-1 text-3xl font-bold text-slate-900">{activeItems.length}</p>
+        <div
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4"
+          style={{ boxShadow: "var(--card-shadow)" }}
+        >
+          <p className="text-xs font-medium uppercase text-[var(--text-secondary)]">Active Total</p>
+          <p className="mt-1 text-3xl font-bold text-[var(--accent-secondary)]">{activeItems.length}</p>
         </div>
       </div>
 
-      {/* Needs Attention */}
-      <section className="rounded-xl border bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold">Needs Attention</h2>
+      <section
+        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5"
+        style={{ boxShadow: "var(--card-shadow)" }}
+      >
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">Needs Attention</h2>
         {activeItems.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-3 text-sm text-[var(--text-secondary)]">
             No active obligations yet. Add dates to your drafts below or create a new obligation.
           </p>
         ) : (
-          <div className="mt-3 divide-y divide-slate-100">
+          <div className="mt-3 divide-y divide-[var(--border-subtle)]">
             {activeItems.map((item) => {
-              const badge =
-                item.daysLeft < 0
-                  ? { text: `Overdue (${Math.abs(item.daysLeft)}d)`, cls: "bg-red-100 text-red-800" }
-                  : item.daysLeft === 0
-                  ? { text: "Due Today", cls: "bg-red-100 text-red-800" }
+              const badgeStyle =
+                item.daysLeft <= 0
+                  ? { backgroundColor: "var(--danger-bg)", color: "var(--danger-text)", borderColor: "var(--danger-border)" }
                   : item.daysLeft <= 30
-                  ? { text: `Due in ${item.daysLeft}d`, cls: "bg-amber-100 text-amber-800" }
-                  : { text: `In ${item.daysLeft}d`, cls: "bg-slate-100 text-slate-700" };
+                  ? { backgroundColor: "var(--warn-bg)", color: "var(--warn-text)", borderColor: "var(--warn-border)" }
+                  : { backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)", borderColor: "var(--border-subtle)" };
+
+              const badgeText =
+                item.daysLeft < 0
+                  ? `Overdue (${Math.abs(item.daysLeft)}d)`
+                  : item.daysLeft === 0
+                  ? "Due Today"
+                  : item.daysLeft <= 30
+                  ? `Due in ${item.daysLeft}d`
+                  : `In ${item.daysLeft}d`;
 
               return (
                 <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded px-2 py-0.5 text-xs font-semibold ${badge.cls}`}>
-                        {badge.text}
+                      <span
+                        className="rounded border px-2 py-0.5 text-xs font-semibold"
+                        style={badgeStyle}
+                      >
+                        {badgeText}
                       </span>
-                      <Link href={`/obligations/${item.id}/edit`} className="font-semibold text-slate-900 hover:underline">{item.title}</Link>
+                      <Link
+                        href={`/obligations/${item.id}/edit`}
+                        className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
+                      >
+                        {item.title}
+                      </Link>
                     </div>
-                    <p className="mt-1 text-xs text-slate-600">
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       {item.assetName} • {item.category} • Due {formatDateShort(item.primary_due_date)}
                     </p>
                     {item.evidence_location && (
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)] opacity-80">
                         Evidence: {item.evidence_location}
                       </p>
                     )}
@@ -142,18 +177,27 @@ async function DashboardContent() {
         )}
       </section>
 
-      {/* Drafts Waiting for Dates */}
       {drafts.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-base font-semibold">Drafts Waiting for Dates ({drafts.length})</h2>
-          <p className="mt-1 text-xs text-slate-500">
+        <section
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5"
+          style={{ boxShadow: "var(--card-shadow)" }}
+        >
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Drafts Waiting for Dates ({drafts.length})
+          </h2>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Click any draft below to add its due date and activate reminders.
           </p>
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          <ul className="mt-3 divide-y divide-[var(--border-subtle)] text-sm">
             {drafts.map((d) => (
               <li key={d.id} className="flex items-center justify-between py-2.5">
-                <Link href={`/obligations/${d.id}/edit`} className="font-medium text-slate-900 hover:underline">{d.title}</Link>
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                <Link
+                  href={`/obligations/${d.id}/edit`}
+                  className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
+                >
+                  {d.title}
+                </Link>
+                <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">
                   {d.category} • Draft
                 </span>
               </li>
@@ -162,17 +206,22 @@ async function DashboardContent() {
         </section>
       )}
 
-      {/* Recent Activity */}
-      <section className="rounded-xl border bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold">Recent Activity</h2>
+      <section
+        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5"
+        style={{ boxShadow: "var(--card-shadow)" }}
+      >
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">Recent Activity</h2>
         {activities.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">No recent activity logged yet.</p>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">No recent activity logged yet.</p>
         ) : (
-          <ul className="mt-3 space-y-2 text-sm text-slate-700">
+          <ul className="mt-3 space-y-2 text-sm text-[var(--text-primary)]">
             {activities.map((a) => (
-              <li key={a.id} className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 last:border-0">
+              <li
+                key={a.id}
+                className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2 last:border-0"
+              >
                 <span>{a.summary}</span>
-                <span className="shrink-0 text-xs text-slate-400">
+                <span className="shrink-0 text-xs text-[var(--text-secondary)]">
                   {new Date(a.created_at).toLocaleDateString("en-GB")}
                 </span>
               </li>
@@ -186,7 +235,7 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading dashboard...</p>}>
+    <Suspense fallback={<p className="text-sm text-[var(--text-secondary)]">Loading dashboard...</p>}>
       <DashboardContent />
     </Suspense>
   );

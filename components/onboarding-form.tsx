@@ -19,26 +19,30 @@ export function OnboardingForm({ userEmail }: { userEmail: string }) {
     TEMPLATE_PACKS.find((p) => p.id === selectedPack) ?? TEMPLATE_PACKS[0];
 
   return (
-    <form action={formAction} className="space-y-6 rounded-xl border bg-white p-6 shadow-sm text-slate-900">
-      <div className="border-b pb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+    <form
+      action={formAction}
+      className="space-y-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 text-[var(--text-primary)]"
+      style={{ boxShadow: "var(--card-shadow)" }}
+    >
+      <div className="border-b border-[var(--border-subtle)] pb-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-secondary)]">
           Atoll Admin — Workspace Setup
         </p>
         <h1 className="mt-1 text-2xl font-bold">Set up your workspace</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Signed in as <span className="font-medium">{userEmail}</span>. Takes under 2 minutes.
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          Signed in as <span className="font-medium text-[var(--text-primary)]">{userEmail}</span>. Takes under 2 minutes.
         </p>
       </div>
 
       {state.error && (
-        <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+        <div className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] p-3 text-sm text-[var(--danger-text)]">
           {state.error}
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="workspaceName" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="workspaceName" className="block text-sm font-medium text-[var(--text-primary)]">
             Business / Workspace Name *
           </label>
           <input
@@ -46,19 +50,19 @@ export function OnboardingForm({ userEmail }: { userEmail: string }) {
             name="workspaceName"
             required
             placeholder="e.g., Coral Breeze Operations"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+            className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
           />
         </div>
 
         <div>
-          <label htmlFor="timezone" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="timezone" className="block text-sm font-medium text-[var(--text-primary)]">
             Workspace Time Zone *
           </label>
           <select
             id="timezone"
             name="timezone"
             defaultValue="Indian/Maldives"
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+            className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
           >
             {TIMEZONE_OPTIONS.map((tz) => (
               <option key={tz.value} value={tz.value}>
@@ -70,7 +74,7 @@ export function OnboardingForm({ userEmail }: { userEmail: string }) {
       </div>
 
       <div>
-        <p className="text-sm font-medium text-slate-700">
+        <p className="text-sm font-medium text-[var(--text-primary)]">
           Choose a Starter Pack (Optional)
         </p>
         <input type="hidden" name="templateId" value={selectedPack} />
@@ -84,36 +88,36 @@ export function OnboardingForm({ userEmail }: { userEmail: string }) {
                 onClick={() => setSelectedPack(pack.id)}
                 className={`rounded-lg border p-3 text-left transition ${
                   active
-                    ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900"
-                    : "border-slate-200 hover:border-slate-400"
+                    ? "border-[var(--accent-primary)] bg-[var(--bg-elevated)] ring-1 ring-[var(--accent-primary)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--accent-secondary)]"
                 }`}
               >
-                <p className="text-sm font-semibold">{pack.name}</p>
-                <p className="mt-1 text-xs text-slate-600">{pack.description}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{pack.name}</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">{pack.description}</p>
               </button>
             );
           })}
         </div>
-        <p className="mt-2 rounded-md bg-slate-50 p-2.5 text-xs text-slate-600">
+        <p className="mt-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-xs text-[var(--text-secondary)]">
           {TEMPLATE_DISCLAIMER}
         </p>
       </div>
 
-      <div className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="firstAssetName" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="firstAssetName" className="block text-sm font-medium text-[var(--text-primary)]">
             First Property, Vessel, or Asset (Optional)
           </label>
           <input
             id="firstAssetName"
             name="firstAssetName"
             placeholder={currentPack.assetPlaceholder}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+            className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
           />
         </div>
 
         <div>
-          <label htmlFor="firstAssetType" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="firstAssetType" className="block text-sm font-medium text-[var(--text-primary)]">
             Asset Type
           </label>
           <select
@@ -121,7 +125,7 @@ export function OnboardingForm({ userEmail }: { userEmail: string }) {
             name="firstAssetType"
             key={currentPack.defaultAssetType}
             defaultValue={currentPack.defaultAssetType}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+            className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
           >
             {Object.entries(ASSET_TYPE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -132,12 +136,12 @@ export function OnboardingForm({ userEmail }: { userEmail: string }) {
         </div>
       </div>
 
-      <label className="flex items-start gap-2.5 text-xs text-slate-600">
+      <label className="flex items-start gap-2.5 text-xs text-[var(--text-secondary)]">
         <input
           type="checkbox"
           name="acceptedDisclaimer"
           required
-          className="mt-0.5 h-4 w-4 rounded border-slate-300"
+          className="mt-0.5 h-4 w-4 rounded"
         />
         <span>
           I understand Atoll Admin is an administrative record-keeping and reminder tool. It does not provide legal, tax, or regulatory advice, and my business remains responsible for verifying and meeting all deadlines.
@@ -147,7 +151,7 @@ export function OnboardingForm({ userEmail }: { userEmail: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+        className="w-full rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
       >
         {pending ? "Creating your workspace..." : "Create Workspace & Open Dashboard"}
       </button>

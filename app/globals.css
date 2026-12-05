@@ -2,67 +2,151 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-  }
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
+:root {
+  /* Light Mode: "Nordic Mist" */
+  color-scheme: light;
+  --bg-primary: #F8FAFC;
+  --bg-secondary: #FFFFFF;
+  --bg-elevated: #F1F5F9;
+
+  --accent-primary: #1D4ED8;
+  --accent-secondary: #1E3A8A;
+
+  --text-primary: #090D16;
+  --text-secondary: #475569;
+  --border-subtle: #E2E8F0;
+
+  --card-shadow: 0 1px 2px rgba(9, 13, 22, 0.05);
+  --hero-glow: none;
+
+  --danger-bg: #FEF2F2;
+  --danger-text: #B91C1C;
+  --danger-border: #FECACA;
+
+  --warn-bg: #FFFBEB;
+  --warn-text: #B45309;
+  --warn-border: #FDE68A;
+
+  --ok-bg: #ECFDF5;
+  --ok-text: #047857;
+  --ok-border: #A7F3D0;
+
+  /* Synced shadcn/ui tokens for Auth screens */
+  --background: 210 40% 98%;
+  --foreground: 222 42% 6%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 42% 6%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 42% 6%;
+  --primary: 224 76% 48%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222 42% 6%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215 19% 35%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 224 64% 33%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 224 64% 33%;
+  --radius: 0.5rem;
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+.dark,
+[data-theme="dark"] {
+  /* Dark Mode: "Abyssal Slate" */
+  color-scheme: dark;
+  --bg-primary: #06080D;
+  --bg-secondary: #0D121D;
+  --bg-elevated: #161E2E;
+
+  --accent-primary: #3B82F6;
+  --accent-secondary: #38BDF8;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --border-subtle: #1E293B;
+
+  --card-shadow: none;
+  --hero-glow: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(59, 130, 246, 0.08), transparent 70%);
+
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --danger-text: #FCA5A5;
+  --danger-border: rgba(239, 68, 68, 0.35);
+
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-text: #FCD34D;
+  --warn-border: rgba(245, 158, 11, 0.35);
+
+  --ok-bg: rgba(16, 185, 129, 0.12);
+  --ok-text: #6EE7B7;
+  --ok-border: rgba(16, 185, 129, 0.35);
+
+  /* Synced shadcn/ui tokens for Auth screens */
+  --background: 223 37% 4%;
+  --foreground: 210 40% 98%;
+  --card: 221 38% 8%;
+  --card-foreground: 210 40% 98%;
+  --popover: 221 38% 8%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 220 35% 13%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 220 35% 13%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 220 35% 13%;
+  --accent-foreground: 199 89% 60%;
+  --destructive: 0 63% 45%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217 33% 17%;
+  --input: 217 33% 17%;
+  --ring: 199 89% 60%;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Fix dark-grey filled inputs & browser autofill across Light and Dark modes */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent-secondary);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--accent-secondary);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent-primary);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-primary) !important;
+  -webkit-box-shadow: 0 0 0px 1000px var(--bg-elevated) inset !important;
+  box-shadow: 0 0 0px 1000px var(--bg-elevated) inset !important;
+  caret-color: var(--text-primary);
+  transition: background-color 9999s ease-in-out 0s;
 }

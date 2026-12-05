@@ -86,10 +86,10 @@ export function ObligationForm({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Link href="/obligations" className="text-xs font-medium text-slate-500 hover:underline">
+          <Link href="/obligations" className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline">
             ← Back to Obligations
           </Link>
-          <h1 className="mt-1 text-2xl font-bold">
+          <h1 className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
             {existing ? "Edit Obligation" : "Add Obligation"}
           </h1>
         </div>
@@ -98,7 +98,7 @@ export function ObligationForm({
           <form action={archiveObligation.bind(null, existing.id)}>
             <button
               type="submit"
-              className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+              className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-1.5 text-xs font-medium text-[var(--danger-text)] hover:opacity-90"
             >
               Archive Obligation
             </button>
@@ -106,19 +106,22 @@ export function ObligationForm({
         )}
       </div>
 
-      <form action={formAction} className="space-y-6 rounded-xl border bg-white p-6 shadow-sm">
+      <form
+        action={formAction}
+        className="space-y-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6"
+        style={{ boxShadow: "var(--card-shadow)" }}
+      >
         {existing && <input type="hidden" name="obligationId" value={existing.id} />}
 
         {state.error && (
-          <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+          <div className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] p-3 text-sm text-[var(--danger-text)]">
             {state.error}
           </div>
         )}
 
-        {/* Essential Top Fields */}
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-[var(--text-primary)]">
               Obligation Title *
             </label>
             <input
@@ -126,19 +129,19 @@ export function ObligationForm({
               required
               defaultValue={existing?.title ?? ""}
               placeholder="e.g., Vessel Safety & Seaworthiness Certificate"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 Asset / Location
               </label>
               <select
                 name="asset_id"
                 defaultValue={existing?.asset_id ?? defaultAssetId ?? ""}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
               >
                 <option value="">Company-Wide (No specific asset)</option>
                 {activeAssets.map((asset) => (
@@ -150,13 +153,13 @@ export function ObligationForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 Category *
               </label>
               <select
                 name="category"
                 defaultValue={existing?.category ?? "Operating Licence"}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
               >
                 {OBLIGATION_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -167,25 +170,25 @@ export function ObligationForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 Primary Trigger Date {existing?.status === "draft" ? "(Add date to activate)" : "*"}
               </label>
               <input
                 type="date"
                 name="primary_due_date"
                 defaultValue={existing?.primary_due_date ?? ""}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 Date Type
               </label>
               <select
                 name="primary_due_type"
                 defaultValue={existing?.primary_due_type ?? "expiry"}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
               >
                 {Object.entries(DUE_TYPE_LABELS).map(([val, label]) => (
                   <option key={val} value={val}>
@@ -196,13 +199,13 @@ export function ObligationForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 Responsible Person
               </label>
               <select
                 name="assigned_to"
                 defaultValue={existing?.assigned_to ?? currentUserId}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
               >
                 {members.map((m) => (
                   <option key={m.userId} value={m.userId}>
@@ -213,13 +216,13 @@ export function ObligationForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 Status
               </label>
               <select
                 name="status"
                 defaultValue={existing?.status === "draft" ? "active" : existing?.status ?? "active"}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
               >
                 <option value="active">Active (Reminders On)</option>
                 <option value="draft">Draft (No Reminders Yet)</option>
@@ -231,91 +234,90 @@ export function ObligationForm({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-[var(--text-primary)]">
               Evidence Link or Physical Location (Optional — no file upload in V1)
             </label>
             <input
               name="evidence_location"
               defaultValue={existing?.evidence_location ?? ""}
               placeholder="https://drive.google.com/... or Male Office – Blue Binder"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
             />
           </div>
         </div>
 
-        {/* Progressive Disclosure: More Dates & Details */}
-        <div className="rounded-lg border border-slate-200 bg-slate-50">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)]">
           <button
             type="button"
             onClick={() => setShowMore(!showMore)}
-            className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-slate-800"
+            className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-[var(--text-primary)]"
           >
             <span>More Dates, Recurrence & Counterparty Details</span>
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-[var(--accent-secondary)]">
               {showMore ? "Hide" : "Expand"}
             </span>
           </button>
 
           {showMore && (
-            <div className="space-y-4 border-t border-slate-200 bg-white p-4 rounded-b-lg">
+            <div className="space-y-4 rounded-b-lg border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Cancellation / Non-Renewal Notice Deadline
                   </label>
                   <input
                     type="date"
                     name="notice_deadline"
                     defaultValue={existing?.notice_deadline ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Effective / Issue Date
                   </label>
                   <input
                     type="date"
                     name="effective_date"
                     defaultValue={existing?.effective_date ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Inspection / Review Date
                   </label>
                   <input
                     type="date"
                     name="inspection_date"
                     defaultValue={existing?.inspection_date ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Payment Due Date
                   </label>
                   <input
                     type="date"
                     name="payment_date"
                     defaultValue={existing?.payment_date ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Estimated Amount (Optional)
                   </label>
                   <div className="mt-1 flex gap-2">
                     <select
                       name="payment_currency"
                       defaultValue={existing?.payment_currency ?? "USD"}
-                      className="w-24 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
+                      className="w-24 rounded-lg border px-2 py-2 text-sm"
                     >
                       {CURRENCY_OPTIONS.map((c) => (
                         <option key={c} value={c}>
@@ -330,20 +332,20 @@ export function ObligationForm({
                       name="payment_amount"
                       defaultValue={existing?.payment_amount ?? ""}
                       placeholder="0.00"
-                      className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="flex-1 rounded-lg border px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Recurrence Pattern
                   </label>
                   <select
                     name="recurrence_mode"
                     value={recurrenceMode}
                     onChange={(e) => setRecurrenceMode(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   >
                     <option value="on_completion">Renew on completion (enter new expiry)</option>
                     <option value="fixed">Fixed schedule (repeats every N periods)</option>
@@ -355,7 +357,7 @@ export function ObligationForm({
               {recurrenceMode !== "one_off" && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
                       Repeat Every (Number)
                     </label>
                     <input
@@ -363,17 +365,17 @@ export function ObligationForm({
                       min="1"
                       name="recurrence_interval"
                       defaultValue={existing?.recurrence_interval ?? 1}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
                       Unit
                     </label>
                     <select
                       name="recurrence_unit"
                       defaultValue={existing?.recurrence_unit ?? "years"}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                     >
                       <option value="days">Days</option>
                       <option value="weeks">Weeks</option>
@@ -386,42 +388,42 @@ export function ObligationForm({
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Supplier / Counterparty
                   </label>
                   <input
                     name="counterparty_name"
                     defaultValue={existing?.counterparty_name ?? ""}
                     placeholder="e.g., Allied Insurance"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Issuing Authority
                   </label>
                   <input
                     name="authority_name"
                     defaultValue={existing?.authority_name ?? ""}
                     placeholder="e.g., Ministry of Transport"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Reference / Policy #
                   </label>
                   <input
                     name="reference_number"
                     defaultValue={existing?.reference_number ?? ""}
                     placeholder="e.g., VSC-2026-0412"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700">
+                <label className="block text-xs font-medium text-[var(--text-secondary)]">
                   Notes
                 </label>
                 <textarea
@@ -429,18 +431,17 @@ export function ObligationForm({
                   rows={2}
                   defaultValue={existing?.description ?? ""}
                   placeholder="Renewal steps, broker contact notes, or preconditions..."
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                 />
               </div>
             </div>
           )}
         </div>
 
-        {/* Reminders Section */}
-        <div className="space-y-3 border-t border-slate-200 pt-4">
-          <p className="text-sm font-semibold text-slate-800">Reminder Settings</p>
+        <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+          <p className="text-sm font-semibold text-[var(--text-primary)]">Reminder Settings</p>
 
-          <div className="flex flex-wrap gap-5 text-sm">
+          <div className="flex flex-wrap gap-5 text-sm text-[var(--text-primary)]">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -457,7 +458,7 @@ export function ObligationForm({
               />
               Telegram alerts
             </label>
-            <label className="flex items-center gap-2 text-slate-600">
+            <label className="flex items-center gap-2 text-[var(--text-secondary)]">
               <input
                 type="checkbox"
                 name="reminders_paused"
@@ -471,7 +472,7 @@ export function ObligationForm({
             {REMINDER_DAY_OPTIONS.map((opt) => (
               <label
                 key={opt.value}
-                className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs"
+                className="flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)]"
               >
                 <input
                   type="checkbox"
@@ -485,17 +486,17 @@ export function ObligationForm({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+        <div className="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-4">
           <Link
             href="/obligations"
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-secondary)]"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={pending}
-            className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="rounded-lg bg-[var(--accent-primary)] px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
           >
             {pending ? "Saving..." : existing ? "Save Changes" : "Save Obligation"}
           </button>
