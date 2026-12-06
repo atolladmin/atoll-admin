@@ -33,20 +33,7 @@ export async function GET(request: Request) {
   const providedToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
 
   if (!cronSecret || providedToken !== cronSecret) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "Unauthorized",
-        reason: !cronSecret
-          ? "CRON_SECRET is missing in Production env"
-          : !providedToken
-          ? "Missing Bearer token in Authorization header"
-          : "Token mismatch",
-        envLen: cronSecret.length,
-        providedLen: providedToken.length,
-      },
-      { status: 401 }
-    );
+    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
   const resendKey = process.env.RESEND_API_KEY;
