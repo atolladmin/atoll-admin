@@ -12,6 +12,10 @@ async function replyTelegram(chatId: string, text: string) {
   });
 }
 
+export async function GET() {
+  return NextResponse.json({ ok: true, status: "webhook active" });
+}
+
 export async function POST(request: Request) {
   const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
   const providedSecret = request.headers.get("x-telegram-bot-api-secret-token");
@@ -43,11 +47,20 @@ export async function POST(request: Request) {
     }
 
     const admin = createAdminClient();
-    const { data: setting } = await admin
+    const { data: setting, error: lookupError } = await admin
       .from("user_notification_settings")
       .select("user_id, telegram_token_expires_at")
       .eq("telegram_connect_token", connectToken)
-      .single();
+      .maybeSingle();
+
+    if (lookupError) {
+      console.error("Telegram webhook lookup error:", lookupError);
+      await replyTelegram(
+        chatId,
+        `Server database error while checking your link: ${lookupError.message}`
+      );
+      return NextResponse.json({ ok: true });
+    }
 
     if (!setting) {
       await replyTelegram(
@@ -68,7 +81,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    await admin
+    const { error: updateError } = await admin
       .from("user_notification_settings")
       .update({
         telegram_chat_id: chatId,
@@ -79,6 +92,15 @@ export async function POST(request: Request) {
       })
       .eq("user_id", setting.user_id);
 
+    if (updateError) {
+      console.error("Telegram webhook update error:", updateError);
+      await replyTelegram(
+        chatId,
+        `Found your link, but failed to save your Telegram ID: ${updateError.message}`
+      );
+      return NextResponse.json({ ok: true });
+    }
+
     await replyTelegram(
       chatId,
       "Connected! You will now receive Atoll Admin obligation reminders here. Return to Settings to send a test alert."
@@ -86,6 +108,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
+    console.error("Telegram webhook fatal error:", err);
     return NextResponse.json({ ok: false, error: String(err) }, { status: 500 });
   }
 }

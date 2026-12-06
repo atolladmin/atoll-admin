@@ -3,6 +3,7 @@
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
 
 export type SettingsActionState = {
@@ -21,16 +22,23 @@ export async function updateNotificationPreferences(
   const emailEnabled = formData.get("email_enabled") === "on";
   const telegramEnabled = formData.get("telegram_enabled") === "on";
 
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("user_notification_settings")
-    .update({
-      email_enabled: emailEnabled,
-      telegram_enabled: telegramEnabled,
-    })
-    .eq("user_id", ctx.user.id);
+  try {
+    const admin = createAdminClient();
+    const { error } = await admin
+      .from("user_notification_settings")
+      .upsert(
+        {
+          user_id: ctx.user.id,
+          email_enabled: emailEnabled,
+          telegram_enabled: telegramEnabled,
+        },
+        { onConflict: "user_id" }
+      );
 
-  if (error) return { error: error.message };
+    if (error) return { error: error.message };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
 
   revalidatePath("/settings");
   return { error: null, message: "Notification preferences saved." };
@@ -50,16 +58,25 @@ export async function generateTelegramConnectLink(): Promise<SettingsActionState
   const token = crypto.randomBytes(16).toString("hex");
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("user_notification_settings")
-    .update({
-      telegram_connect_token: token,
-      telegram_token_expires_at: expiresAt,
-    })
-    .eq("user_id", ctx.user.id);
+  try {
+    const admin = createAdminClient();
+    const { error } = await admin
+      .from("user_notification_settings")
+      .upsert(
+        {
+          user_id: ctx.user.id,
+          telegram_connect_token: token,
+          telegram_token_expires_at: expiresAt,
+        },
+        { onConflict: "user_id" }
+      );
 
-  if (error) return { error: error.message };
+    if (error) {
+      return { error: `Database error saving connect token: ${error.message}` };
+    }
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
 
   const connectUrl = `https://t.me/${botUsername}?start=${token}`;
   revalidatePath("/settings");
@@ -100,7 +117,7 @@ export async function sendTestAlert(
     .from("user_notification_settings")
     .select("email_enabled, telegram_enabled, telegram_chat_id")
     .eq("user_id", ctx.user.id)
-    .single();
+    .maybeSingle();
 
   if (!settings) return { error: "Notification settings not found." };
 
