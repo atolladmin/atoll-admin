@@ -12,6 +12,35 @@ export type SettingsActionState = {
   connectUrl?: string | null;
 };
 
+function describeKeyAndHost(): string {
+  const rawKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").trim();
+  const rawUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
+  let host = "missing-url";
+  try {
+    host = new URL(rawUrl).host;
+  } catch {
+    host = "invalid-url";
+  }
+  let keyType = "missing";
+  if (rawKey.startsWith("sb_secret_")) {
+    keyType = "sb_secret";
+  } else if (rawKey.startsWith("sb_publishable_")) {
+    keyType = "sb_publishable (WRONG - use sb_secret_)";
+  } else if (rawKey.startsWith("eyJ")) {
+    try {
+      const payload = JSON.parse(
+        Buffer.from(rawKey.split(".")[1] ?? "", "base64url").toString("utf8")
+      );
+      keyType = `legacy_jwt(role=${payload?.role ?? "unknown"})`;
+    } catch {
+      keyType = "legacy_jwt(unreadable)";
+    }
+  } else if (rawKey.length > 0) {
+    keyType = `other(len=${rawKey.length})`;
+  }
+  return `[host=${host}, keyType=${keyType}]`;
+}
+
 export async function updateNotificationPreferences(
   _prevState: SettingsActionState,
   formData: FormData
@@ -72,7 +101,7 @@ export async function generateTelegramConnectLink(): Promise<SettingsActionState
       );
 
     if (error) {
-      return { error: `Database error saving connect token: ${error.message}` };
+      return { error: `Database error saving connect token: ${error.message} ${describeKeyAndHost()}` };
     }
   } catch (err) {
     return { error: err instanceof Error ? err.message : String(err) };
