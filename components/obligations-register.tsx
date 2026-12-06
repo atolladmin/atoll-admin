@@ -79,7 +79,14 @@ export function ObligationsRegisterClient({
             Showing {filtered.length} of {obligations.length} obligations.
           </p>
         </div>
-        {canEdit && (
+        <div className="flex items-center gap-2">
+          <a
+            href="/api/export/csv"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-secondary)]"
+          >
+            Export CSV
+          </a>
+          {canEdit && (
           <Link
             href="/obligations/new"
             className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
@@ -87,6 +94,7 @@ export function ObligationsRegisterClient({
             + Add Obligation
           </Link>
         )}
+        </div>
       </div>
 
       <div

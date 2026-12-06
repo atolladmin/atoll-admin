@@ -1,13 +1,58 @@
+import { Suspense } from "react";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getActiveWorkspaceContext } from "@/lib/workspace";
+import { getWorkspaceAssetsAndMembers } from "@/lib/obligations.server";
+import { TeamManager, type PendingInviteItem } from "@/components/team-manager";
+
+async function TeamLoader() {
+  const ctx = await getActiveWorkspaceContext();
+  if (!ctx?.workspace) return null;
+
+  const admin = createAdminClient();
+  const [lookup, invRes] = await Promise.all([
+    getWorkspaceAssetsAndMembers(ctx.workspace.id),
+    admin
+      .from("workspace_invitations")
+      .select("id, email, role, token, expires_at")
+      .eq("workspace_id", ctx.workspace.id)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const pendingInvites: PendingInviteItem[] = (
+    (invRes.data ?? []) as {
+      id: string;
+      email: string;
+      role: string;
+      token: string;
+      expires_at: string;
+    }[]
+  ).map((i) => ({
+    id: i.id,
+    email: i.email,
+    role: i.role,
+    token: i.token,
+    expiresAt: i.expires_at,
+  }));
+
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://atoll-admin.vercel.app").replace(/\/$/, "");
+
+  return (
+    <TeamManager
+      workspaceName={ctx.workspace.name}
+      currentUserId={ctx.user.id}
+      currentUserRole={ctx.role ?? "viewer"}
+      members={lookup.members}
+      pendingInvites={pendingInvites}
+      appUrl={appUrl}
+    />
+  );
+}
+
 export default function TeamPage() {
   return (
-    <div
-      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6"
-      style={{ boxShadow: "var(--card-shadow)" }}
-    >
-      <h1 className="text-2xl font-bold text-[var(--text-primary)]">Team & Roles</h1>
-      <p className="mt-2 text-sm text-[var(--text-secondary)]">
-        Invite Owners, Administrators, and Viewers in Milestone 4.7.
-      </p>
-    </div>
+    <Suspense fallback={<p className="text-sm text-[var(--text-secondary)]">Loading team...</p>}>
+      <TeamLoader />
+    </Suspense>
   );
 }
