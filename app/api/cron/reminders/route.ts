@@ -159,7 +159,7 @@ export async function GET(request: Request) {
                 "Content-Type": "application/json",
               },
               body: JSON.stringify({
-                from: "Atoll Admin <onboarding@resend.dev>",
+                from: process.env.RESEND_FROM_EMAIL?.trim() || "Atoll Admin <onboarding@resend.dev>",
                 to: [prof.email],
                 subject: `[${urgencyLabel}] ${ob.title} (${assetName})`,
                 text: messageText,

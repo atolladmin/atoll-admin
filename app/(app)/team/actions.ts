@@ -64,7 +64,7 @@ export async function inviteTeamMember(
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "Atoll Admin <onboarding@resend.dev>",
+          from: process.env.RESEND_FROM_EMAIL?.trim() || "Atoll Admin <onboarding@resend.dev>",
           to: [email],
           subject: `You're invited to join ${ctx.workspace.name} on Atoll Admin`,
           text:
