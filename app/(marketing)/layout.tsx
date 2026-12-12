@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
@@ -7,11 +8,8 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 text-base font-bold tracking-tight">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-xs font-extrabold text-white">
-              AA
-            </span>
-            <span>Atoll Admin</span>
+          <Link href="/" className="flex items-center">
+            <BrandLogo />
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-[var(--text-secondary)] md:flex">
@@ -56,7 +54,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <div className="grid gap-8 sm:grid-cols-3">
             <div className="space-y-2.5">
-              <p className="text-sm font-bold text-[var(--text-primary)]">Atoll Admin</p>
+              <BrandLogo compact />
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Asset-linked obligation tracking, renewal logs, and automated Telegram, email,
                 and calendar reminders for operations teams.
