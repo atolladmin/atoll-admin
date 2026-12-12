@@ -6,6 +6,7 @@ import {
   runManualBulletinCheck,
   saveBulletinSubscription,
 } from "@/app/(app)/bulletins/actions";
+import type { BulletinLanguageFilter } from "@/lib/bulletins";
 
 export type BulletinSourceItem = {
   id: string;
@@ -21,6 +22,7 @@ export type BulletinSourceItem = {
   subscribed: boolean;
   notifyTelegram: boolean;
   notifyEmail: boolean;
+  languageFilter: BulletinLanguageFilter;
 };
 
 export type OfficialBulletinItem = {
@@ -70,7 +72,12 @@ export function BulletinsWatchlist({
 
   function handleToggle(
     src: BulletinSourceItem,
-    patch: Partial<{ enabled: boolean; notifyTelegram: boolean; notifyEmail: boolean }>
+    patch: Partial<{
+      enabled: boolean;
+      notifyTelegram: boolean;
+      notifyEmail: boolean;
+      languageFilter: BulletinLanguageFilter;
+    }>
   ) {
     setFeedback(null);
     startTransition(async () => {
@@ -79,6 +86,7 @@ export function BulletinsWatchlist({
         enabled: patch.enabled ?? src.subscribed,
         notifyTelegram: patch.notifyTelegram ?? src.notifyTelegram,
         notifyEmail: patch.notifyEmail ?? src.notifyEmail,
+        languageFilter: patch.languageFilter ?? src.languageFilter,
       });
       if (res.error) {
         setFeedback({ type: "error", text: res.error });
@@ -209,7 +217,7 @@ export function BulletinsWatchlist({
                 </a>
               </div>
 
-              <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+              <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3 text-xs">
                 <label className="flex cursor-pointer items-center justify-between gap-2 font-medium text-[var(--text-primary)]">
                   <span>Receive new bulletin alerts</span>
                   <input
@@ -222,26 +230,46 @@ export function BulletinsWatchlist({
                 </label>
 
                 {src.subscribed && (
-                  <div className="flex flex-wrap gap-4 pt-1 text-[11px] text-[var(--text-secondary)]">
-                    <label className="flex cursor-pointer items-center gap-1.5">
-                      <input
-                        type="checkbox"
-                        checked={src.notifyTelegram}
+                  <div className="space-y-2 pt-1 text-[11px] text-[var(--text-secondary)]">
+                    <div className="flex flex-wrap gap-4">
+                      <label className="flex cursor-pointer items-center gap-1.5">
+                        <input
+                          type="checkbox"
+                          checked={src.notifyTelegram}
+                          disabled={!canManage || pending}
+                          onChange={(e) => handleToggle(src, { notifyTelegram: e.target.checked })}
+                          className="h-3.5 w-3.5 rounded border"
+                        />
+                        <span>Telegram</span>
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-1.5">
+                        <input
+                          type="checkbox"
+                          checked={src.notifyEmail}
+                          disabled={!canManage || pending}
+                          onChange={(e) => handleToggle(src, { notifyEmail: e.target.checked })}
+                          className="h-3.5 w-3.5 rounded border"
+                        />
+                        <span>Email</span>
+                      </label>
+                    </div>
+
+                    <label className="flex items-center justify-between gap-2">
+                      <span>Alert language:</span>
+                      <select
+                        value={src.languageFilter}
                         disabled={!canManage || pending}
-                        onChange={(e) => handleToggle(src, { notifyTelegram: e.target.checked })}
-                        className="h-3.5 w-3.5 rounded border"
-                      />
-                      <span>Telegram</span>
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-1.5">
-                      <input
-                        type="checkbox"
-                        checked={src.notifyEmail}
-                        disabled={!canManage || pending}
-                        onChange={(e) => handleToggle(src, { notifyEmail: e.target.checked })}
-                        className="h-3.5 w-3.5 rounded border"
-                      />
-                      <span>Email</span>
+                        onChange={(e) =>
+                          handleToggle(src, {
+                            languageFilter: e.target.value as BulletinLanguageFilter,
+                          })
+                        }
+                        className="rounded border px-2 py-1 text-[11px]"
+                      >
+                        <option value="all">All languages</option>
+                        <option value="english">English only</option>
+                        <option value="dhivehi">Dhivehi only</option>
+                      </select>
                     </label>
                   </div>
                 )}
@@ -303,8 +331,8 @@ export function BulletinsWatchlist({
 
         {filteredBulletins.length === 0 ? (
           <p className="p-6 text-xs text-[var(--text-secondary)]">
-            No publications recorded yet. Click <strong>Check Official Portals Now</strong> above
-            to run your initial baseline check.
+            No publications match the current filter. Click <strong>Check Official Portals Now</strong>{" "}
+            above if you have not run a sweep yet.
           </p>
         ) : (
           <ul className="divide-y divide-[var(--border-subtle)]">

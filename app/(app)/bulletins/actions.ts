@@ -3,19 +3,25 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
-import { runBulletinSweep } from "@/lib/bulletins";
+import { runBulletinSweep, type BulletinLanguageFilter } from "@/lib/bulletins";
 
 export async function saveBulletinSubscription(input: {
   sourceId: string;
   enabled: boolean;
   notifyTelegram: boolean;
   notifyEmail: boolean;
+  languageFilter: BulletinLanguageFilter;
 }): Promise<{ error: string | null }> {
   const ctx = await getActiveWorkspaceContext();
   if (!ctx?.workspace) return { error: "Workspace not found." };
   if (ctx.role !== "owner" && ctx.role !== "admin") {
     return { error: "Only Owners and Administrators can update watchlist subscriptions." };
   }
+
+  const validLang: BulletinLanguageFilter =
+    input.languageFilter === "english" || input.languageFilter === "dhivehi"
+      ? input.languageFilter
+      : "all";
 
   const admin = createAdminClient();
   const { error } = await admin.from("workspace_bulletin_subscriptions").upsert(
@@ -25,6 +31,7 @@ export async function saveBulletinSubscription(input: {
       enabled: input.enabled,
       notify_telegram: input.notifyTelegram,
       notify_email: input.notifyEmail,
+      language_filter: validLang,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "workspace_id,source_id" }

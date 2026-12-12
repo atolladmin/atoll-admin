@@ -2,6 +2,8 @@ import crypto from "crypto";
 import * as cheerio from "cheerio";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export type BulletinLanguageFilter = "all" | "english" | "dhivehi";
+
 export type ParsedBulletin = {
   externalId: string;
   title: string;
@@ -71,7 +73,6 @@ function parseMiraCirculars(html: string, baseUrl: string): ParsedBulletin[] {
     const absUrl = resolveUrl(href, baseUrl);
     if (absUrl === baseUrl || seen.has(absUrl)) return;
 
-    // Walk up to the nearest container holding the title and Published on date
     const container = $(el).closest("li, tr, article, .card, .row, div");
     const containerText = cleanText(container.text());
     const linkText = cleanText($(el).text());
@@ -80,17 +81,21 @@ function parseMiraCirculars(html: string, baseUrl: string): ParsedBulletin[] {
     const publishedLabel = dateMatch ? dateMatch[1] : null;
 
     let title = linkText;
-    if (!title || /^view$/i.test(title) || title.length < 6) {
-      title = cleanText(
+    if (!title || /^(view|download|english|dhivehi|pdf)$/i.test(title) || title.length < 10) {
+      const baseTitle = cleanText(
         containerText
           .replace(/CIRCULARS/gi, "")
           .replace(/Published\s+on:\s*[0-9]{1,2}\s+[A-Za-z]{3,9}\s+[0-9]{4}/gi, "")
-          .replace(/\bView\b/gi, "")
+          .replace(/\b(View|Download)\b/gi, "")
       );
+      title =
+        /^(english|dhivehi)$/i.test(linkText) &&
+        !baseTitle.toLowerCase().includes(linkText.toLowerCase())
+          ? `${baseTitle} (${linkText})`
+          : baseTitle;
     }
 
     if (!title || title.length < 8 || title.length > 260) return;
-    // Skip generic navigation links if not a document file and lacking Published on date
     if (!/\/Files\/GetFile\//i.test(absUrl) && !publishedLabel) return;
 
     seen.add(absUrl);
@@ -99,7 +104,7 @@ function parseMiraCirculars(html: string, baseUrl: string): ParsedBulletin[] {
       title,
       url: absUrl,
       publishedLabel,
-      language: detectLanguage(title),
+      language: detectLanguage(`${title} ${linkText}`),
     });
   });
 
@@ -122,7 +127,6 @@ function parseMiraTaxBills(html: string, baseUrl: string): ParsedBulletin[] {
     const rowText = cells.join(" | ");
     if (!/bill|act|amendment|tax/i.test(rowText)) return;
 
-    // Pick the longest descriptive cell as the bill name
     const nameCell =
       cells.find((c) => /bill|act|amendment/i.test(c)) ??
       cells.reduce((a, b) => (b.length > a.length ? b : a), "");
@@ -191,8 +195,10 @@ function parseGazetteRegulations(html: string, baseUrl: string): ParsedBulletin[
 async function fetchAndParseSource(slug: string, sourceUrl: string): Promise<ParsedBulletin[]> {
   const res = await fetch(sourceUrl, {
     headers: {
-      "User-Agent": "AtollAdmin-BulletinWatchlist/1.0 (+https://atoll-admin.vercel.app)",
-      Accept: "text/html,application/xhtml+xml",
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
     },
     cache: "no-store",
     signal: AbortSignal.timeout(12000),
@@ -211,14 +217,20 @@ async function fetchAndParseSource(slug: string, sourceUrl: string): Promise<Par
 
 async function dispatchNewBulletinAlerts(
   source: { id: string; name: string; authority: string },
-  insertedBulletins: { id: string; title: string; url: string; published_label: string | null }[]
+  insertedBulletins: {
+    id: string;
+    title: string;
+    url: string;
+    published_label: string | null;
+    language: string;
+  }[]
 ): Promise<{ sent: number; skipped: number; failed: number }> {
   if (insertedBulletins.length === 0) return { sent: 0, skipped: 0, failed: 0 };
 
   const admin = createAdminClient();
   const { data: subs } = await admin
     .from("workspace_bulletin_subscriptions")
-    .select("workspace_id, notify_telegram, notify_email")
+    .select("workspace_id, notify_telegram, notify_email, language_filter")
     .eq("source_id", source.id)
     .eq("enabled", true);
 
@@ -226,6 +238,7 @@ async function dispatchNewBulletinAlerts(
     workspace_id: string;
     notify_telegram: boolean;
     notify_email: boolean;
+    language_filter: BulletinLanguageFilter;
   }[];
 
   if (activeSubs.length === 0) return { sent: 0, skipped: 0, failed: 0 };
@@ -270,17 +283,25 @@ async function dispatchNewBulletinAlerts(
   let skipped = 0;
   let failed = 0;
 
-  // Cap dispatch per run to max 5 newly detected items per source to prevent alert floods
-  const batch = insertedBulletins.slice(0, 5);
-
   for (const sub of activeSubs) {
+    // Filter by workspace language preference before capping at 5 alerts per run
+    const matchingBatch = insertedBulletins
+      .filter((item) => {
+        if (sub.language_filter === "english") return item.language === "english";
+        if (sub.language_filter === "dhivehi") return item.language === "dhivehi";
+        return true;
+      })
+      .slice(0, 5);
+
+    if (matchingBatch.length === 0) continue;
+
     const wsMembers = memberList.filter((m) => m.workspace_id === sub.workspace_id);
 
     for (const member of wsMembers) {
       const userSettings = settingsMap.get(member.user_id);
       if (!userSettings) continue;
 
-      for (const item of batch) {
+      for (const item of matchingBatch) {
         const messageText =
           `Atoll Admin: Official Bulletin Update\n` +
           `Source: ${source.name} (${source.authority})\n` +
@@ -289,7 +310,6 @@ async function dispatchNewBulletinAlerts(
           `Official Link: ${item.url}\n\n` +
           `Informational watchlist alert only. Verify directly with the issuing authority.`;
 
-        // Telegram channel
         if (
           sub.notify_telegram &&
           userSettings.telegram_enabled &&
@@ -356,7 +376,6 @@ async function dispatchNewBulletinAlerts(
           }
         }
 
-        // Email channel
         const recipientEmail = emailMap.get(member.user_id);
         if (sub.notify_email && userSettings.email_enabled && recipientEmail && resendKey) {
           const { error: reserveErr } = await admin
@@ -481,6 +500,7 @@ export async function runBulletinSweep(options?: {
         title: string;
         url: string;
         published_label: string | null;
+        language: string;
       }[] = [];
 
       if (freshItems.length > 0) {
@@ -497,7 +517,7 @@ export async function runBulletinSweep(options?: {
               is_baseline: isFirstSeed,
             }))
           )
-          .select("id, title, url, published_label");
+          .select("id, title, url, published_label, language");
 
         if (insertErr) throw new Error(insertErr.message);
         inserted = (insertedData ?? []) as typeof inserted;

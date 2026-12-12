@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
+import type { BulletinLanguageFilter } from "@/lib/bulletins";
 import {
   BulletinsWatchlist,
   type BulletinSourceItem,
@@ -22,7 +23,7 @@ async function BulletinsLoader() {
       .order("slug", { ascending: true }),
     admin
       .from("workspace_bulletin_subscriptions")
-      .select("source_id, enabled, notify_telegram, notify_email")
+      .select("source_id, enabled, notify_telegram, notify_email, language_filter")
       .eq("workspace_id", ctx.workspace.id),
     admin
       .from("official_bulletins")
@@ -37,6 +38,7 @@ async function BulletinsLoader() {
       enabled: boolean;
       notify_telegram: boolean;
       notify_email: boolean;
+      language_filter: BulletinLanguageFilter | null;
     }[]).map((s) => [s.source_id, s])
   );
 
@@ -69,6 +71,7 @@ async function BulletinsLoader() {
       subscribed: sub?.enabled ?? false,
       notifyTelegram: sub?.notify_telegram ?? true,
       notifyEmail: sub?.notify_email ?? false,
+      languageFilter: sub?.language_filter ?? "all",
     };
   });
 
