@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Atoll Admin — Asset & Obligation Tracking for Operations Teams",
+  title: "Atoll Admin - Asset & Obligation Tracking for Operations Teams",
   description:
     "Track licences, insurance renewals, contracts, and notice windows in one structured register with automated Telegram, email, and calendar alerts.",
 };
@@ -111,7 +111,7 @@ export default function LandingPage() {
               {
                 step: "03",
                 title: "Renew & log each cycle",
-                body: "When a renewal clears, record the new expiry date once—preserving your audit history automatically.",
+                body: "When a renewal clears, record the new expiry date once - preserving your audit history automatically.",
               },
             ].map((item) => (
               <div key={item.step} className="space-y-2">
@@ -140,7 +140,7 @@ export default function LandingPage() {
               Clear boundaries, honest security, full data portability.
             </h2>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Atoll Admin is an administrative aid—not legal counsel. Review our plain-English
+              Atoll Admin is an administrative aid - not legal counsel. Review our plain-English
               Terms, Privacy Policy, Data Processing Addendum, and exact Subprocessor list before
               creating an account.
             </p>

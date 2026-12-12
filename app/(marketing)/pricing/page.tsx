@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Pricing & Packages — Atoll Admin",
+  title: "Pricing & Packages - Atoll Admin",
   description:
     "Simple early-access pilot and planned commercial tiers for Atoll Admin obligation tracking.",
 };

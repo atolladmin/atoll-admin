@@ -124,7 +124,7 @@ export async function sendTestAlert(
   const results: string[] = [];
   const errors: string[] = [];
   const messageText =
-    `Atoll Admin — Test Alert\n` +
+    `Atoll Admin - Test Alert\n` +
     `Workspace: ${ctx.workspace.name}\n` +
     `Your notification channel is connected and working.`;
 
@@ -165,7 +165,7 @@ export async function sendTestAlert(
         body: JSON.stringify({
           from: fromEmail,
           to: [ctx.user.email],
-          subject: `Test Alert — ${ctx.workspace.name}`,
+          subject: `Test Alert - ${ctx.workspace.name}`,
           text: messageText,
         }),
         signal: AbortSignal.timeout(10000),

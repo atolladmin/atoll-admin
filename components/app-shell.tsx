@@ -1,5 +1,6 @@
 "use client";
 
+import { AppLegalFooter } from "@/components/app-legal-footer";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -107,6 +108,7 @@ export function AppShell({
 
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8">
             {children}
+          <AppLegalFooter />
           </main>
         </div>
       </div>

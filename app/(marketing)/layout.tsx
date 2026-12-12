@@ -19,7 +19,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               Pricing
             </Link>
             <Link href="/about" className="transition hover:text-[var(--text-primary)]">
-              About
+              About Us
             </Link>
             <Link href="/faq" className="transition hover:text-[var(--text-primary)]">
               FAQ

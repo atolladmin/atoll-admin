@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Legal & Trust Hub — Atoll Admin",
+  title: "Legal & Trust Hub - Atoll Admin",
   description: "Terms of Service, Privacy Policy, Data Processing Addendum, and Security Overview.",
 };
 

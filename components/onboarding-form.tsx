@@ -26,7 +26,7 @@ export function OnboardingForm({ userEmail }: { userEmail: string }) {
     >
       <div className="border-b border-[var(--border-subtle)] pb-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-secondary)]">
-          Atoll Admin — Workspace Setup
+          Atoll Admin - Workspace Setup
         </p>
         <h1 className="mt-1 text-2xl font-bold">Set up your workspace</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">

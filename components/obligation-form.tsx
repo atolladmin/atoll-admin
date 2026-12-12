@@ -235,12 +235,12 @@ export function ObligationForm({
 
           <div>
             <label className="block text-sm font-medium text-[var(--text-primary)]">
-              Evidence Link or Physical Location (Optional — no file upload in V1)
+              Evidence Link or Physical Location (Optional - no file upload in V1)
             </label>
             <input
               name="evidence_location"
               defaultValue={existing?.evidence_location ?? ""}
-              placeholder="https://drive.google.com/... or Male Office – Blue Binder"
+              placeholder="https://drive.google.com/... or Male Office - Blue Binder"
               className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
             />
           </div>

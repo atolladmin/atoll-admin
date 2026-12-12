@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Security & Subprocessors — Atoll Admin",
+  title: "Security & Subprocessors - Atoll Admin",
   description: "Honest overview of implemented security safeguards and infrastructure providers.",
 };
 
@@ -17,7 +17,7 @@ export default function SecurityPage() {
           How Atoll Admin protects your workspace
         </h1>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          We describe only the safeguards actually implemented in production—no inflated badges or
+          We describe only the safeguards actually implemented in production - no inflated badges or
           unverified certifications.
         </p>
       </div>
@@ -38,7 +38,7 @@ export default function SecurityPage() {
           },
           {
             title: "Metadata-First Scope",
-            body: "V1 stores structured dates, reference numbers, and file location notes rather than bulk passport or contract file uploads—keeping sensitive data exposure minimal.",
+            body: "V1 stores structured dates, reference numbers, and file location notes rather than bulk passport or contract file uploads - keeping sensitive data exposure minimal.",
           },
         ].map((item) => (
           <div

@@ -130,7 +130,7 @@ export function NotificationSettingsPanel({
                     onClick={() => window.location.reload()}
                     className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
                   >
-                    I Tapped Start — Refresh Status
+                    I Tapped Start - Refresh Status
                   </button>
                 </div>
               </div>

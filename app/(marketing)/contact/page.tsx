@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 
 export const metadata: Metadata = {
-  title: "Contact — Atoll Admin",
+  title: "Contact - Atoll Admin",
   description: "Reach out about pilot access, pricing, data protection, or general questions.",
 };
 

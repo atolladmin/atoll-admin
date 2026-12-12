@@ -110,7 +110,7 @@ export async function GET(request: Request) {
         trig.type === "notice_deadline" ? "Cancellation / Notice Deadline" : "Primary Due Date";
 
       const messageText =
-        `Atoll Admin — ${urgencyLabel}\n` +
+        `Atoll Admin - ${urgencyLabel}\n` +
         `Obligation: ${ob.title}\n` +
         `Workspace: ${ws.name}\n` +
         `Asset: ${assetName}\n` +

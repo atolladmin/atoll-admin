@@ -28,9 +28,9 @@ export const TEMPLATE_DISCLAIMER =
   "Starter packs create draft placeholders as an organisational starting point only. They are not legal, tax, or regulatory checklists. Always verify applicable requirements and enter your own dates.";
 
 export const TIMEZONE_OPTIONS = [
-  { value: "Indian/Maldives", label: "Maldives (UTC+5 — Indian/Maldives)" },
-  { value: "Asia/Kuala_Lumpur", label: "Malaysia (UTC+8 — Asia/Kuala_Lumpur)" },
-  { value: "Asia/Singapore", label: "Singapore (UTC+8 — Asia/Singapore)" },
+  { value: "Indian/Maldives", label: "Maldives (UTC+5 - Indian/Maldives)" },
+  { value: "Asia/Kuala_Lumpur", label: "Malaysia (UTC+8 - Asia/Kuala_Lumpur)" },
+  { value: "Asia/Singapore", label: "Singapore (UTC+8 - Asia/Singapore)" },
   { value: "Europe/London", label: "United Kingdom (Europe/London)" },
   { value: "America/New_York", label: "US Eastern (America/New_York)" },
   { value: "UTC", label: "UTC" },

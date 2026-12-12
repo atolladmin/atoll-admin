@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Data Processing Addendum (DPA) — Atoll Admin",
+  title: "Data Processing Addendum (DPA) - Atoll Admin",
   description: "Controller-processor data processing terms, Subprocessor list, and security measures.",
 };
 
@@ -28,7 +28,7 @@ export default function DpaPage() {
         <p>
           Customer is the Controller and Atoll Admin is the Processor with respect to Personal Data
           entered into a Customer workspace. Atoll Admin shall process such Personal Data solely in
-          accordance with Customer&apos;s documented instructions—specifically, to host the workspace,
+          accordance with Customer&apos;s documented instructions - specifically, to host the workspace,
           manage user permissions, generate calendar feeds, and deliver configured alerts.
         </p>
       </section>
@@ -56,7 +56,7 @@ export default function DpaPage() {
       </section>
 
       <section className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
-        <h2 className="text-sm font-bold text-[var(--text-primary)]">Annex A — Processing Details</h2>
+        <h2 className="text-sm font-bold text-[var(--text-primary)]">Annex A - Processing Details</h2>
         <ul className="list-disc space-y-1 pl-5 text-xs">
           <li><strong>Subject Matter &amp; Duration:</strong> Hosting and automated deadline reminders for the duration of the active workspace.</li>
           <li><strong>Categories of Data Subjects:</strong> Customer employees, managers, directors, and counterparty contacts voluntarily entered by Customer.</li>
@@ -65,7 +65,7 @@ export default function DpaPage() {
       </section>
 
       <section className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
-        <h2 className="text-sm font-bold text-[var(--text-primary)]">Annex B — Authorised Subprocessors</h2>
+        <h2 className="text-sm font-bold text-[var(--text-primary)]">Annex B - Authorised Subprocessors</h2>
         <div className="overflow-x-auto">
           <table className="mt-2 w-full text-left text-xs">
             <thead>
@@ -102,7 +102,7 @@ export default function DpaPage() {
       </section>
 
       <section className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
-        <h2 className="text-sm font-bold text-[var(--text-primary)]">Annex C — Technical &amp; Organisational Measures</h2>
+        <h2 className="text-sm font-bold text-[var(--text-primary)]">Annex C - Technical &amp; Organisational Measures</h2>
         <ul className="list-disc space-y-1 pl-5 text-xs">
           <li>HTTPS/TLS encryption for all data in transit between browser, Vercel, Supabase, and notification APIs.</li>
           <li>Managed database encryption at rest via Supabase infrastructure.</li>

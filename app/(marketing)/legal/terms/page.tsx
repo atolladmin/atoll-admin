@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Atoll Admin",
+  title: "Terms of Service - Atoll Admin",
   description: "Master Terms of Service and Product Disclaimers for Atoll Admin.",
 };
 
@@ -116,9 +116,9 @@ export default function TermsPage() {
         </p>
         <p>
           To the maximum extent permitted by applicable law, Atoll Admin shall not be liable for any
-          indirect, incidental, special, consequential, or punitive damages—including lost profits,
+          indirect, incidental, special, consequential, or punitive damages - including lost profits,
           business interruption, regulatory fines, statutory penalties, lapsed permits, or lapsed
-          insurance coverage—even if advised of the possibility of such losses. Our total aggregate
+          insurance coverage - even if advised of the possibility of such losses. Our total aggregate
           liability arising out of or relating to the Service shall not exceed the total fees paid
           by you to Atoll Admin in the twelve (12) months immediately preceding the event giving rise
           to the claim (or USD $50 during free pilot usage, unless a higher minimum is required by

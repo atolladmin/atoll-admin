@@ -141,7 +141,7 @@ async function ObligationDetailContent({
         borderColor: "var(--warn-border)",
       };
     } else {
-      badgeText = `ON TRACK — IN ${daysLeft} DAYS`;
+      badgeText = `ON TRACK - IN ${daysLeft} DAYS`;
     }
   } else if (ob.status === "completed") {
     badgeStyle = {
@@ -158,7 +158,7 @@ async function ObligationDetailContent({
       ? "One-off (does not repeat)"
       : `${
           ob.recurrence_mode === "fixed" ? "Fixed schedule" : "Renew on completion"
-        } — every ${ob.recurrence_interval ?? 1} ${ob.recurrence_unit ?? "years"}`;
+        } - every ${ob.recurrence_interval ?? 1} ${ob.recurrence_unit ?? "years"}`;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -351,15 +351,15 @@ async function ObligationDetailContent({
           </div>
           <div className="flex flex-wrap justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
             <dt className="text-[var(--text-secondary)]">Supplier / Counterparty</dt>
-            <dd className="text-[var(--text-primary)]">{ob.counterparty_name || "—"}</dd>
+            <dd className="text-[var(--text-primary)]">{ob.counterparty_name || " - "}</dd>
           </div>
           <div className="flex flex-wrap justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
             <dt className="text-[var(--text-secondary)]">Issuing Authority</dt>
-            <dd className="text-[var(--text-primary)]">{ob.authority_name || "—"}</dd>
+            <dd className="text-[var(--text-primary)]">{ob.authority_name || " - "}</dd>
           </div>
           <div className="flex flex-wrap justify-between gap-2">
             <dt className="text-[var(--text-secondary)]">Reference / Policy #</dt>
-            <dd className="text-[var(--text-primary)]">{ob.reference_number || "—"}</dd>
+            <dd className="text-[var(--text-primary)]">{ob.reference_number || " - "}</dd>
           </div>
         </dl>
         {ob.description && (

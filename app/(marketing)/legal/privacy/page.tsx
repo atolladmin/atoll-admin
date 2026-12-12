@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Atoll Admin",
+  title: "Privacy Policy - Atoll Admin",
   description: "How Atoll Admin collects, uses, and protects personal information.",
 };
 
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-base font-bold text-[var(--text-primary)]">5. Subprocessors &amp; International Transfers</h2>
         <p>
-          We rely on cloud infrastructure providers—specifically Vercel (application hosting),
+          We rely on cloud infrastructure providers - specifically Vercel (application hosting),
           Supabase (database and authentication), Resend (transactional email), and Telegram (only
           if you connect Telegram notifications). Data may be processed in jurisdictions where these
           providers operate. We monitor evolving data-protection laws across our operating
