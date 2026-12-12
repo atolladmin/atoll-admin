@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Pricing & Packages - Atoll Admin",
+  title: "Pricing & Packages | Atoll Admin",
   description:
-    "Simple early-access pilot and planned commercial tiers for Atoll Admin obligation tracking.",
+    "Free early-access pilot and planned commercial packages for Atoll Admin obligation tracking.",
 };
 
 const TIERS = [
@@ -14,7 +14,7 @@ const TIERS = [
     cadence: "during V1 pilot",
     badge: "Available Now",
     description:
-      "Test Atoll Admin on your real operational schedule with zero billing commitment.",
+      "Run Atoll Admin on your real operational schedule with zero billing commitment.",
     features: [
       "1 company workspace",
       "Unlimited assets & obligation records",
@@ -29,17 +29,17 @@ const TIERS = [
   },
   {
     name: "Operations",
-    price: "$29",
-    cadence: "/ month (planned)",
-    badge: "Coming Soon",
+    price: "TBA",
+    cadence: "confirmed prior to release",
+    badge: "Commercial Tier",
     description:
-      "Built for active marine, hospitality, and property teams needing multi-user workflows and file storage.",
+      "Built for active marine, hospitality, and property teams needing branded email delivery, file attachments, and onboarding support.",
     features: [
       "Everything in Pilot",
       "Custom verified email domain delivery",
-      "Encrypted document attachments (V1.1)",
-      "Priority onboarding & template setup",
-      "Scheduled backup retention",
+      "Optional encrypted document attachments (V1.1)",
+      "Priority onboarding & register setup",
+      "Automated daily backup retention",
     ],
     ctaLabel: "Request Early Access",
     ctaHref: "/contact",
@@ -73,7 +73,7 @@ export default function PricingPage() {
         </h1>
         <p className="mt-3 text-sm text-[var(--text-secondary)]">
           Start free during our V1 Pilot. No payment card is collected today, and you will never
-          be billed automatically without signing a separate commercial plan.
+          be billed automatically without approving a separate commercial plan.
         </p>
       </div>
 
@@ -132,8 +132,7 @@ export default function PricingPage() {
       </div>
 
       <p className="mt-8 text-center text-xs text-[var(--text-secondary)]">
-        Planned commercial pricing is indicative and subject to change prior to general release.
-        Read our{" "}
+        Commercial package pricing will be published prior to general release. Read our{" "}
         <Link href="/legal/terms" className="underline hover:text-[var(--text-primary)]">
           Terms of Service
         </Link>{" "}

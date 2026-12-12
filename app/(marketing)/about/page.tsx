@@ -33,9 +33,7 @@ export default function AboutPage() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-[var(--text-primary)]">Our Story</h2>
-          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
-            Pre-Launch Draft
-          </span>
+
         </div>
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
           Across island and regional operations, critical administrative dates often sit inside

@@ -8,6 +8,9 @@ export function AppLegalFooter() {
           Administrative aid only. Always verify statutory deadlines independently.
         </p>
         <div className="flex flex-wrap items-center gap-3">
+          <Link href="/feedback" className="hover:text-[var(--text-primary)] hover:underline">
+            Send Feedback
+          </Link>
           <Link href="/legal-records" className="hover:text-[var(--text-primary)] hover:underline">
             Your Legal Record
           </Link>
