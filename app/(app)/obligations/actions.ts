@@ -26,6 +26,44 @@ function cleanText(val: FormDataEntryValue | null): string | null {
   return s.length > 0 ? s : null;
 }
 
+function parseDayOffsets(
+  values: FormDataEntryValue[],
+  customRaw: FormDataEntryValue | null,
+  minDay: number,
+  maxDay: number,
+  sortDir: "desc" | "asc"
+): { days: number[]; error: string | null } {
+  const set = new Set<number>();
+
+  for (const v of values) {
+    const n = Number(String(v).trim());
+    if (Number.isInteger(n) && n >= minDay && n <= maxDay) {
+      set.add(n);
+    }
+  }
+
+  const extra = String(customRaw ?? "").trim();
+  if (extra) {
+    const parts = extra
+      .split(/[,\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const part of parts) {
+      const n = Number(part);
+      if (!Number.isInteger(n) || n < minDay || n > maxDay) {
+        return {
+          days: [],
+          error: `Custom reminder days must be whole numbers between ${minDay} and ${maxDay}.`,
+        };
+      }
+      set.add(n);
+    }
+  }
+
+  const sorted = Array.from(set).sort((a, b) => (sortDir === "desc" ? b - a : a - b));
+  return { days: sorted, error: null };
+}
+
 export async function saveObligation(
   _prevState: ObligationActionState,
   formData: FormData
@@ -42,6 +80,9 @@ export async function saveObligation(
   const category = String(formData.get("category") ?? "General").trim() || "General";
   const status = String(formData.get("status") ?? "active").trim();
   const assignedTo = cleanText(formData.get("assigned_to")) ?? ctx.user.id;
+  const hasEscalationField = formData.has("escalation_user_id");
+  const escalationUserId = cleanText(formData.get("escalation_user_id"));
+
   const primaryDueDate = cleanDate(formData.get("primary_due_date"));
   const primaryDueType = String(formData.get("primary_due_type") ?? "expiry").trim();
   const evidenceLocation = cleanText(formData.get("evidence_location"));
@@ -66,11 +107,24 @@ export async function saveObligation(
   const notifyTelegram = formData.get("notify_telegram") === "on";
   const remindersPaused = formData.get("reminders_paused") === "on";
 
-  const reminderDays = formData
-    .getAll("reminder_days_before")
-    .map((v) => Number(v))
-    .filter((n) => Number.isInteger(n) && n >= 0)
-    .sort((a, b) => b - a);
+  const reminderParsed = parseDayOffsets(
+    formData.getAll("reminder_days_before"),
+    formData.get("custom_reminder_days_before"),
+    0,
+    730,
+    "desc"
+  );
+  if (reminderParsed.error) return { error: reminderParsed.error };
+
+  const hasOverduePicker = formData.has("overdue_reminder_days_present");
+  const overdueParsed = parseDayOffsets(
+    formData.getAll("overdue_reminder_days"),
+    formData.get("custom_overdue_reminder_days"),
+    1,
+    365,
+    "asc"
+  );
+  if (overdueParsed.error) return { error: overdueParsed.error };
 
   if (title.length < 2) {
     return { error: "Obligation title must be at least 2 characters." };
@@ -104,7 +158,14 @@ export async function saveObligation(
 
   const supabase = await createClient();
 
-  const payload = {
+  const hasReminderPicker = formData.has("reminder_days_before_present");
+  const finalReminderDays = hasReminderPicker
+    ? reminderParsed.days
+    : reminderParsed.days.length > 0
+    ? reminderParsed.days
+    : [30, 14, 7, 0];
+
+  const payload: Record<string, unknown> = {
     asset_id: assetId,
     title,
     category,
@@ -126,11 +187,18 @@ export async function saveObligation(
     recurrence_mode: recurrenceMode,
     recurrence_interval: recurrenceInterval,
     recurrence_unit: recurrenceUnit,
-    reminder_days_before: reminderDays.length > 0 ? reminderDays : [30, 14, 7, 0],
+    reminder_days_before: finalReminderDays,
     notify_email: notifyEmail,
     notify_telegram: notifyTelegram,
     reminders_paused: remindersPaused,
   };
+
+  if (hasEscalationField) {
+    payload.escalation_user_id = escalationUserId;
+  }
+  if (hasOverduePicker) {
+    payload.overdue_reminder_days = overdueParsed.days;
+  }
 
   let targetId = obligationId;
 
