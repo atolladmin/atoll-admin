@@ -8,13 +8,13 @@ import {
   daysUntilDate,
   formatDateShort,
   getTodayInTimezone,
-  isSafeHttpUrl,
 } from "@/lib/dates";
 import {
   archiveObligation,
   toggleRemindersPause,
 } from "@/app/(app)/obligations/actions";
 import { ObligationRenewalModal } from "@/components/obligation-renewal-modal";
+import { SmartEvidenceLink } from "@/components/smart-evidence-link";
 
 type CycleRow = {
   id: string;
@@ -85,7 +85,7 @@ async function ObligationDetailContent({
           href="/obligations"
           className="mt-3 inline-block text-sm font-medium text-[var(--accent-primary)] hover:underline"
         >
-          ← Back to Obligations
+          &larr; Back to Obligations
         </Link>
       </div>
     );
@@ -99,6 +99,16 @@ async function ObligationDetailContent({
   const ownerName = ob.assigned_to
     ? memberMap.get(ob.assigned_to) ?? "Team Member"
     : "Unassigned";
+  const escalationName = ob.escalation_user_id
+    ? memberMap.get(ob.escalation_user_id) ?? "Assigned Escalation Contact"
+    : "Workspace Owners & Admins";
+
+  const upcomingDays = Array.isArray(ob.reminder_days_before)
+    ? (ob.reminder_days_before as number[])
+    : [];
+  const overdueDays = Array.isArray(ob.overdue_reminder_days)
+    ? (ob.overdue_reminder_days as number[])
+    : [];
 
   const today = getTodayInTimezone(ctx.workspace.timezone);
   const daysLeft =
@@ -168,7 +178,7 @@ async function ObligationDetailContent({
           href="/obligations"
           className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
         >
-          ← Back to Obligations
+          &larr; Back to Obligations
         </Link>
 
         {canEdit && (
@@ -252,7 +262,7 @@ async function ObligationDetailContent({
         style={{ boxShadow: "var(--card-shadow)" }}
       >
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-          Key Dates & Recurrence
+          Key Dates &amp; Recurrence
         </h2>
         <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
           <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3">
@@ -325,41 +335,26 @@ async function ObligationDetailContent({
         style={{ boxShadow: "var(--card-shadow)" }}
       >
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-          Evidence & Reference
+          Evidence &amp; Reference
         </h2>
         <dl className="mt-3 space-y-2.5 text-sm">
-          <div className="flex flex-wrap justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
             <dt className="text-[var(--text-secondary)]">Evidence Link / Location</dt>
             <dd className="font-medium text-[var(--text-primary)]">
-              {ob.evidence_location ? (
-                isSafeHttpUrl(ob.evidence_location) ? (
-                  <a
-                    href={ob.evidence_location}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[var(--accent-primary)] underline"
-                  >
-                    Open Link ↗
-                  </a>
-                ) : (
-                  ob.evidence_location
-                )
-              ) : (
-                <span className="font-normal text-[var(--text-secondary)]">Not recorded</span>
-              )}
+              <SmartEvidenceLink location={ob.evidence_location} />
             </dd>
           </div>
           <div className="flex flex-wrap justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
             <dt className="text-[var(--text-secondary)]">Supplier / Counterparty</dt>
-            <dd className="text-[var(--text-primary)]">{ob.counterparty_name || " - "}</dd>
+            <dd className="text-[var(--text-primary)]">{ob.counterparty_name || "-"}</dd>
           </div>
           <div className="flex flex-wrap justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
             <dt className="text-[var(--text-secondary)]">Issuing Authority</dt>
-            <dd className="text-[var(--text-primary)]">{ob.authority_name || " - "}</dd>
+            <dd className="text-[var(--text-primary)]">{ob.authority_name || "-"}</dd>
           </div>
           <div className="flex flex-wrap justify-between gap-2">
             <dt className="text-[var(--text-secondary)]">Reference / Policy #</dt>
-            <dd className="text-[var(--text-primary)]">{ob.reference_number || " - "}</dd>
+            <dd className="text-[var(--text-primary)]">{ob.reference_number || "-"}</dd>
           </div>
         </dl>
         {ob.description && (
@@ -376,7 +371,7 @@ async function ObligationDetailContent({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            Reminders & Delivery Log
+            Reminders &amp; Delivery Log
           </h2>
           {canEdit && ob.status === "active" && (
             <form action={toggleRemindersPause.bind(null, ob.id, ob.reminders_paused)}>
@@ -395,37 +390,63 @@ async function ObligationDetailContent({
             Status: {ob.reminders_paused ? "Paused" : "Active"}
           </span>
           <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
-            Channels: {[ob.notify_email ? "Email" : null, ob.notify_telegram ? "Telegram" : null].filter(Boolean).join(" + ") || "None"}
+            Channels:{" "}
+            {[ob.notify_email ? "Email" : null, ob.notify_telegram ? "Telegram" : null]
+              .filter(Boolean)
+              .join(" + ") || "None"}
           </span>
           <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
-            Schedule: {(ob.reminder_days_before as number[]).map((d) => (d === 0 ? "Due day" : `${d}d`)).join(", ")}
+            Upcoming:{" "}
+            {upcomingDays.length > 0
+              ? upcomingDays.map((d) => (d === 0 ? "Due day" : `${d}d`)).join(", ")
+              : "None"}
+          </span>
+          <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
+            Overdue:{" "}
+            {overdueDays.length > 0
+              ? `${overdueDays.map((d) => `${d}d`).join(", ")} (+ weekly after 14d)`
+              : "Off"}
+          </span>
+          <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
+            Escalation: {escalationName}
           </span>
         </div>
 
         {logs.length === 0 ? (
           <p className="mt-3 text-xs text-[var(--text-secondary)]">
-            No reminders sent for this obligation yet. Automated Email and Telegram delivery logs will appear here once the reminder engine runs (Milestone 4.6).
+            No reminders sent for this obligation yet. Automated Email and Telegram delivery logs
+            will appear here once scheduled daily checks run.
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-[var(--border-subtle)] text-xs">
-            {logs.map((log) => (
-              <li key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <div>
-                  <span className="font-semibold capitalize text-[var(--text-primary)]">
-                    {log.channel}
-                  </span>{" "}
-                  <span className="text-[var(--text-secondary)]">
-                    ({log.offset_days === 0 ? "Due date" : `${log.offset_days}d`} • {log.trigger_type}) → {log.recipient_address}
+            {logs.map((log) => {
+              const offsetLabel =
+                log.offset_days < 0
+                  ? `${Math.abs(log.offset_days)}d overdue`
+                  : log.offset_days === 0
+                  ? "Due date"
+                  : `${log.offset_days}d before`;
+
+              return (
+                <li key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <div>
+                    <span className="font-semibold capitalize text-[var(--text-primary)]">
+                      {log.channel}
+                    </span>{" "}
+                    <span className="text-[var(--text-secondary)]">
+                      ({offsetLabel} • {log.trigger_type}) -&gt; {log.recipient_address}
+                    </span>
+                    {log.error_message && (
+                      <p className="mt-0.5 text-[var(--danger-text)]">{log.error_message}</p>
+                    )}
+                  </div>
+                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 capitalize text-[var(--text-secondary)]">
+                    {log.status} •{" "}
+                    {new Date(log.sent_at ?? log.created_at).toLocaleDateString("en-GB")}
                   </span>
-                  {log.error_message && (
-                    <p className="mt-0.5 text-[var(--danger-text)]">{log.error_message}</p>
-                  )}
-                </div>
-                <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 capitalize text-[var(--text-secondary)]">
-                  {log.status} • {new Date(log.sent_at ?? log.created_at).toLocaleDateString("en-GB")}
-                </span>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -436,12 +457,13 @@ async function ObligationDetailContent({
         style={{ boxShadow: "var(--card-shadow)" }}
       >
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-          Renewal & Completion History ({cycles.length})
+          Renewal &amp; Completion History ({cycles.length})
         </h2>
 
         {cycles.length === 0 ? (
           <p className="mt-3 text-xs text-[var(--text-secondary)]">
-            No past cycles recorded yet. When you mark this item renewed or completed, its prior period is archived here automatically.
+            No past cycles recorded yet. When you mark this item renewed or completed, its prior
+            period is archived here automatically.
           </p>
         ) : (
           <div className="mt-3 divide-y divide-[var(--border-subtle)]">

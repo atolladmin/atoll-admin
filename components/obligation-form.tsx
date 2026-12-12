@@ -3,11 +3,11 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { archiveObligation, saveObligation } from "@/app/(app)/obligations/actions";
+import { ReminderDaysPicker } from "@/components/reminder-days-picker";
 import {
   CURRENCY_OPTIONS,
   DUE_TYPE_LABELS,
   OBLIGATION_CATEGORIES,
-  REMINDER_DAY_OPTIONS,
   type AssetOption,
   type MemberOption,
 } from "@/lib/obligations";
@@ -23,6 +23,7 @@ export type ExistingObligation = {
   reference_number: string | null;
   evidence_location: string | null;
   assigned_to: string | null;
+  escalation_user_id?: string | null;
   status: string;
   effective_date: string | null;
   primary_due_date: string | null;
@@ -36,6 +37,7 @@ export type ExistingObligation = {
   recurrence_interval: number | null;
   recurrence_unit: string | null;
   reminder_days_before: number[];
+  overdue_reminder_days?: number[];
   reminders_paused: boolean;
   notify_email: boolean;
   notify_telegram: boolean;
@@ -78,16 +80,16 @@ export function ObligationForm({
   const activeAssets = assets.filter(
     (a) => a.status === "active" || a.id === existing?.asset_id
   );
-  const selectedDays = new Set(
-    existing?.reminder_days_before ?? [90, 60, 30, 14, 7, 0]
-  );
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Link href={existing ? `/obligations/${existing.id}` : "/obligations"} className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline">
-            ← Back to Obligations
+          <Link
+            href={existing ? `/obligations/${existing.id}` : "/obligations"}
+            className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
+          >
+            &larr; Back to Obligations
           </Link>
           <h1 className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
             {existing ? "Edit Obligation" : "Add Obligation"}
@@ -235,7 +237,7 @@ export function ObligationForm({
 
           <div>
             <label className="block text-sm font-medium text-[var(--text-primary)]">
-              Evidence Link or Physical Location (Optional - no file upload in V1)
+              Evidence Link or Physical Location (Optional - paste a Drive/SharePoint URL for a clickable button)
             </label>
             <input
               name="evidence_location"
@@ -252,7 +254,7 @@ export function ObligationForm({
             onClick={() => setShowMore(!showMore)}
             className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-[var(--text-primary)]"
           >
-            <span>More Dates, Recurrence & Counterparty Details</span>
+            <span>More Dates, Recurrence &amp; Counterparty Details</span>
             <span className="text-xs font-medium text-[var(--accent-secondary)]">
               {showMore ? "Hide" : "Expand"}
             </span>
@@ -438,7 +440,7 @@ export function ObligationForm({
           )}
         </div>
 
-        <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+        <div className="space-y-5 border-t border-[var(--border-subtle)] pt-4">
           <p className="text-sm font-semibold text-[var(--text-primary)]">Reminder Settings</p>
 
           <div className="flex flex-wrap gap-5 text-sm text-[var(--text-primary)]">
@@ -468,21 +470,54 @@ export function ObligationForm({
             </label>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-1">
-            {REMINDER_DAY_OPTIONS.map((opt) => (
-              <label
-                key={opt.value}
-                className="flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)]"
-              >
-                <input
-                  type="checkbox"
-                  name="reminder_days_before"
-                  value={opt.value}
-                  defaultChecked={selectedDays.has(opt.value)}
-                />
-                {opt.label}
+          <div className="space-y-5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4">
+            <ReminderDaysPicker
+              name="reminder_days_before"
+              label="Upcoming Reminder Schedule (Days Before Due Date)"
+              helperText="Toggle presets or add any custom whole numbers (0 to 730 days, e.g. 45, 21, 5)."
+              initialDays={existing?.reminder_days_before ?? [90, 60, 30, 14, 7, 0]}
+              presets={[180, 90, 60, 30, 14, 7, 3, 1, 0]}
+              minDay={0}
+              maxDay={730}
+              sortDirection="desc"
+              zeroLabel="Day of (0d)"
+              unitSuffix="d before"
+            />
+
+            <div className="border-t border-[var(--border-subtle)] pt-4">
+              <ReminderDaysPicker
+                name="overdue_reminder_days"
+                label="Overdue Escalation Schedule (Days Past Due)"
+                helperText="Alerts fire on these overdue offsets and repeat every 7 days after day 14 until renewed or paused."
+                initialDays={existing?.overdue_reminder_days ?? [3, 7]}
+                presets={[1, 3, 7, 14]}
+                minDay={1}
+                maxDay={365}
+                sortDirection="asc"
+                unitSuffix="d overdue"
+              />
+            </div>
+
+            <div className="border-t border-[var(--border-subtle)] pt-4">
+              <label className="block text-xs font-semibold text-[var(--text-primary)]">
+                Overdue Escalation Recipient (Optional)
               </label>
-            ))}
+              <select
+                name="escalation_user_id"
+                defaultValue={existing?.escalation_user_id ?? ""}
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm sm:max-w-sm"
+              >
+                <option value="">All Workspace Owners &amp; Admins (Default)</option>
+                {members.map((m) => (
+                  <option key={m.userId} value={m.userId}>
+                    {m.fullName} ({m.role})
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                Notified automatically alongside the Responsible Person whenever this item is overdue.
+              </p>
+            </div>
           </div>
         </div>
 
