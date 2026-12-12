@@ -1,4 +1,3 @@
-import crypto from "crypto";
 import * as cheerio from "cheerio";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -44,10 +43,6 @@ function detectLanguage(text: string): "english" | "dhivehi" | "unknown" {
   return "unknown";
 }
 
-function hashId(seed: string): string {
-  return crypto.createHash("sha256").update(seed).digest("hex").slice(0, 32);
-}
-
 function resolveUrl(href: string, baseUrl: string): string {
   try {
     return new URL(href, baseUrl).toString();
@@ -56,109 +51,7 @@ function resolveUrl(href: string, baseUrl: string): string {
   }
 }
 
-function parseMiraCirculars(html: string, baseUrl: string): ParsedBulletin[] {
-  const $ = cheerio.load(html);
-  const items: ParsedBulletin[] = [];
-  const seen = new Set<string>();
-
-  $("a[href]").each((_, el) => {
-    const href = ($(el).attr("href") ?? "").trim();
-    if (!href) return;
-    const isDocLink =
-      /\/Files\/GetFile\//i.test(href) ||
-      /\/Pages\/View\//i.test(href) ||
-      /\.pdf(\?|$)/i.test(href);
-    if (!isDocLink) return;
-
-    const absUrl = resolveUrl(href, baseUrl);
-    if (absUrl === baseUrl || seen.has(absUrl)) return;
-
-    const container = $(el).closest("li, tr, article, .card, .row, div");
-    const containerText = cleanText(container.text());
-    const linkText = cleanText($(el).text());
-
-    const dateMatch = containerText.match(/Published\s+on:\s*([0-9]{1,2}\s+[A-Za-z]{3,9}\s+[0-9]{4})/i);
-    const publishedLabel = dateMatch ? dateMatch[1] : null;
-
-    let title = linkText;
-    if (!title || /^(view|download|english|dhivehi|pdf)$/i.test(title) || title.length < 10) {
-      const baseTitle = cleanText(
-        containerText
-          .replace(/CIRCULARS/gi, "")
-          .replace(/Published\s+on:\s*[0-9]{1,2}\s+[A-Za-z]{3,9}\s+[0-9]{4}/gi, "")
-          .replace(/\b(View|Download)\b/gi, "")
-      );
-      title =
-        /^(english|dhivehi)$/i.test(linkText) &&
-        !baseTitle.toLowerCase().includes(linkText.toLowerCase())
-          ? `${baseTitle} (${linkText})`
-          : baseTitle;
-    }
-
-    if (!title || title.length < 8 || title.length > 260) return;
-    if (!/\/Files\/GetFile\//i.test(absUrl) && !publishedLabel) return;
-
-    seen.add(absUrl);
-    items.push({
-      externalId: hashId(`mira_circulars:${absUrl}`),
-      title,
-      url: absUrl,
-      publishedLabel,
-      language: detectLanguage(`${title} ${linkText}`),
-    });
-  });
-
-  return items.slice(0, 30);
-}
-
-function parseMiraTaxBills(html: string, baseUrl: string): ParsedBulletin[] {
-  const $ = cheerio.load(html);
-  const items: ParsedBulletin[] = [];
-  const seen = new Set<string>();
-
-  $("table tbody tr, table tr").each((_, row) => {
-    const cells = $(row)
-      .find("td")
-      .map((__, td) => cleanText($(td).text()))
-      .get()
-      .filter(Boolean);
-
-    if (cells.length < 2) return;
-    const rowText = cells.join(" | ");
-    if (!/bill|act|amendment|tax/i.test(rowText)) return;
-
-    const nameCell =
-      cells.find((c) => /bill|act|amendment/i.test(c)) ??
-      cells.reduce((a, b) => (b.length > a.length ? b : a), "");
-
-    const statusCell = cells[cells.length - 1] ?? "";
-    const dateCell = cells.find((c) => /\b20[2-3][0-9]\b/.test(c) && /[A-Za-z]{3,}/.test(c)) ?? null;
-
-    const firstLink = $(row).find("a[href]").first().attr("href");
-    const absUrl = firstLink ? resolveUrl(firstLink, baseUrl) : baseUrl;
-
-    const title =
-      statusCell && statusCell !== nameCell
-        ? `${nameCell} (${statusCell})`
-        : nameCell;
-
-    const externalId = hashId(`mira_tax_bills:${title}`);
-    if (seen.has(externalId)) return;
-    seen.add(externalId);
-
-    items.push({
-      externalId,
-      title: title.slice(0, 260),
-      url: absUrl,
-      publishedLabel: dateCell,
-      language: detectLanguage(title),
-    });
-  });
-
-  return items.slice(0, 30);
-}
-
-function parseGazetteRegulations(html: string, baseUrl: string): ParsedBulletin[] {
+function parseGazetteList(html: string): ParsedBulletin[] {
   const $ = cheerio.load(html);
   const items: ParsedBulletin[] = [];
   const seen = new Set<string>();
@@ -172,7 +65,9 @@ function parseGazetteRegulations(html: string, baseUrl: string): ParsedBulletin[
     if (seen.has(gazetteId)) return;
 
     const linkText = cleanText($(el).text());
-    const containerText = cleanText($(el).closest("li, tr, article, .bordered, .items, div").text());
+    const containerText = cleanText(
+      $(el).closest("li, tr, article, .bordered, .items, div").text()
+    );
     const title = linkText.length >= 4 ? linkText : containerText.slice(0, 220);
     if (!title || title.length < 4) return;
 
@@ -209,9 +104,9 @@ async function fetchAndParseSource(slug: string, sourceUrl: string): Promise<Par
   }
 
   const html = await res.text();
-  if (slug === "mira_circulars") return parseMiraCirculars(html, sourceUrl);
-  if (slug === "mira_tax_bills") return parseMiraTaxBills(html, sourceUrl);
-  if (slug === "gazette_regulations") return parseGazetteRegulations(html, sourceUrl);
+  if (slug.startsWith("gazette_")) {
+    return parseGazetteList(html);
+  }
   return [];
 }
 
@@ -284,7 +179,6 @@ async function dispatchNewBulletinAlerts(
   let failed = 0;
 
   for (const sub of activeSubs) {
-    // Filter by workspace language preference before capping at 5 alerts per run
     const matchingBatch = insertedBulletins
       .filter((item) => {
         if (sub.language_filter === "english") return item.language === "english";

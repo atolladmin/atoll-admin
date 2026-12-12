@@ -38,6 +38,37 @@ export type OfficialBulletinItem = {
   firstSeenAt: string;
 };
 
+const DIRECT_PORTALS = [
+  {
+    name: "MIRA Circulars",
+    authority: "Maldives Inland Revenue Authority",
+    category: "Tax & Filing",
+    languages: "English & Dhivehi",
+    url: "https://www.mira.gov.mv/Pages/View/Circulars",
+  },
+  {
+    name: "MIRA Tax Bills Tracker",
+    authority: "Maldives Inland Revenue Authority",
+    category: "Tax Legislation",
+    languages: "English",
+    url: "https://www.mira.gov.mv/Pages/View/taxbills",
+  },
+  {
+    name: "MIRA News & Amendments",
+    authority: "Maldives Inland Revenue Authority",
+    category: "Tax Updates",
+    languages: "English",
+    url: "https://www.mira.gov.mv/News",
+  },
+  {
+    name: "Ministry of Tourism Circulars",
+    authority: "Ministry of Tourism",
+    category: "Hospitality & Marine",
+    languages: "English",
+    url: "https://www.tourism.gov.mv/en/circulars",
+  },
+];
+
 function formatUtc(iso: string | null): string {
   if (!iso) return "Never checked yet";
   return `${new Date(iso).toISOString().replace("T", " ").slice(0, 16)} UTC`;
@@ -53,7 +84,6 @@ export function BulletinsWatchlist({
   canManage: boolean;
 }) {
   const [sourceFilter, setSourceFilter] = useState("all");
-  const [langFilter, setLangFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [feedback, setFeedback] = useState<{ type: "ok" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -62,13 +92,12 @@ export function BulletinsWatchlist({
     const q = search.trim().toLowerCase();
     return bulletins.filter((b) => {
       if (sourceFilter !== "all" && b.sourceId !== sourceFilter) return false;
-      if (langFilter !== "all" && b.language !== langFilter) return false;
       if (q && !b.title.toLowerCase().includes(q) && !b.sourceName.toLowerCase().includes(q)) {
         return false;
       }
       return true;
     });
-  }, [bulletins, sourceFilter, langFilter, search]);
+  }, [bulletins, sourceFilter, search]);
 
   function handleToggle(
     src: BulletinSourceItem,
@@ -76,7 +105,6 @@ export function BulletinsWatchlist({
       enabled: boolean;
       notifyTelegram: boolean;
       notifyEmail: boolean;
-      languageFilter: BulletinLanguageFilter;
     }>
   ) {
     setFeedback(null);
@@ -86,7 +114,7 @@ export function BulletinsWatchlist({
         enabled: patch.enabled ?? src.subscribed,
         notifyTelegram: patch.notifyTelegram ?? src.notifyTelegram,
         notifyEmail: patch.notifyEmail ?? src.notifyEmail,
-        languageFilter: patch.languageFilter ?? src.languageFilter,
+        languageFilter: "all",
       });
       if (res.error) {
         setFeedback({ type: "error", text: res.error });
@@ -109,7 +137,7 @@ export function BulletinsWatchlist({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -121,8 +149,8 @@ export function BulletinsWatchlist({
             </span>
           </div>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Opt-in daily checks of curated official Maldives regulatory portals, linking directly
-            to primary publications.
+            Automated daily checks of Maldives Government Gazette streams plus direct browser
+            shortcuts to English agency portals.
           </p>
         </div>
 
@@ -133,7 +161,7 @@ export function BulletinsWatchlist({
             onClick={handleManualCheck}
             className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
           >
-            {pending ? "Checking portals..." : "Check Official Portals Now"}
+            {pending ? "Checking Gazette..." : "Check Automated Streams Now"}
           </button>
         )}
       </div>
@@ -142,11 +170,11 @@ export function BulletinsWatchlist({
       <div className="rounded-xl border border-[var(--warn-border)] bg-[var(--warn-bg)] p-4 text-xs leading-relaxed text-[var(--warn-text)]">
         <p className="font-bold">Informational Watchlist Only (Beta)</p>
         <p className="mt-1">
-          This watchlist performs best-effort automated checks of selected public government web
-          pages. Portal downtime, layout changes, or Dhivehi-only publications may cause updates
-          to be delayed or missed. Atoll Admin does not interpret laws or guarantee comprehensive
-          regulatory monitoring. Always verify deadlines and circulars directly with the issuing
-          authority.
+          Automated checks cover selected public Maldives Government Gazette listings in their
+          original statutory language (primarily Dhivehi). Portal downtime or format changes may
+          delay or omit entries. Atoll Admin does not translate, interpret, or guarantee
+          comprehensive regulatory monitoring. Always verify deadlines and circulars directly
+          with the issuing authority.
         </p>
       </div>
 
@@ -162,82 +190,100 @@ export function BulletinsWatchlist({
         </div>
       )}
 
-      {/* Curated Sources & Opt-In Controls */}
-      <section className="grid gap-4 md:grid-cols-3">
-        {sources.map((src) => {
-          const statusBadge =
-            src.lastStatus === "ok"
-              ? "border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]"
-              : src.lastStatus === "error"
-              ? "border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-text)]"
-              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]";
+      {/* Section 1: Automated Gazette Streams */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
+            Automated Daily Streams (Maldives Government Gazette)
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Checked daily at 09:15 MVT. Alerts respect each team member&apos;s personal Telegram
+            and Email switches in{" "}
+            <Link href="/settings" className="font-semibold text-[var(--accent-primary)] underline">
+              Notification Settings
+            </Link>
+            .
+          </p>
+        </div>
 
-          return (
-            <div
-              key={src.id}
-              className="flex flex-col justify-between space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5"
-              style={{ boxShadow: "var(--card-shadow)" }}
-            >
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
-                      {src.category}
-                    </p>
-                    <h2 className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
-                      {src.name}
-                    </h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {sources.map((src) => {
+            const statusBadge =
+              src.lastStatus === "ok"
+                ? "border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]"
+                : src.lastStatus === "error"
+                ? "border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-text)]"
+                : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]";
+
+            return (
+              <div
+                key={src.id}
+                className="flex flex-col justify-between space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5"
+                style={{ boxShadow: "var(--card-shadow)" }}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
+                        {src.category}
+                      </p>
+                      <h3 className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                        {src.name}
+                      </h3>
+                    </div>
+                    <span
+                      className={`rounded border px-2 py-0.5 text-[10px] font-semibold uppercase ${statusBadge}`}
+                    >
+                      {src.lastStatus === "never_checked" ? "Pending" : src.lastStatus}
+                    </span>
                   </div>
-                  <span className={`rounded border px-2 py-0.5 text-[10px] font-semibold uppercase ${statusBadge}`}>
-                    {src.lastStatus === "never_checked" ? "Pending" : src.lastStatus}
-                  </span>
+
+                  <p className="text-xs text-[var(--text-secondary)]">{src.authority}</p>
+
+                  <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-[11px] text-[var(--text-secondary)]">
+                    <p>
+                      <strong>Last checked:</strong> {formatUtc(src.lastCheckedAt)}
+                    </p>
+                    {src.lastStatus === "ok" && (
+                      <p className="mt-0.5">Items tracked on last run: {src.itemsFoundLastRun}</p>
+                    )}
+                    {src.lastStatus === "error" && src.lastError && (
+                      <p className="mt-0.5 text-[var(--danger-text)]">Note: {src.lastError}</p>
+                    )}
+                  </div>
+
+                  <a
+                    href={src.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                  >
+                    Open Gazette Stream &rarr;
+                  </a>
                 </div>
 
-                <p className="text-xs text-[var(--text-secondary)]">{src.authority}</p>
+                <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+                  <label className="flex cursor-pointer items-center justify-between gap-2 font-medium text-[var(--text-primary)]">
+                    <span>Receive new bulletin alerts</span>
+                    <input
+                      type="checkbox"
+                      checked={src.subscribed}
+                      disabled={!canManage || pending}
+                      onChange={(e) => handleToggle(src, { enabled: e.target.checked })}
+                      className="h-4 w-4 rounded border"
+                    />
+                  </label>
 
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-[11px] text-[var(--text-secondary)]">
-                  <p>
-                    <strong>Last checked:</strong> {formatUtc(src.lastCheckedAt)}
-                  </p>
-                  {src.lastStatus === "ok" && (
-                    <p className="mt-0.5">Items tracked on last run: {src.itemsFoundLastRun}</p>
-                  )}
-                  {src.lastStatus === "error" && src.lastError && (
-                    <p className="mt-0.5 text-[var(--danger-text)]">Note: {src.lastError}</p>
-                  )}
-                </div>
-
-                <a
-                  href={src.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-                >
-                  Open Official Portal &rarr;
-                </a>
-              </div>
-
-              <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3 text-xs">
-                <label className="flex cursor-pointer items-center justify-between gap-2 font-medium text-[var(--text-primary)]">
-                  <span>Receive new bulletin alerts</span>
-                  <input
-                    type="checkbox"
-                    checked={src.subscribed}
-                    disabled={!canManage || pending}
-                    onChange={(e) => handleToggle(src, { enabled: e.target.checked })}
-                    className="h-4 w-4 rounded border"
-                  />
-                </label>
-
-                {src.subscribed && (
-                  <div className="space-y-2 pt-1 text-[11px] text-[var(--text-secondary)]">
-                    <div className="flex flex-wrap gap-4">
+                  {src.subscribed && (
+                    <div className="flex flex-wrap gap-4 pt-1 text-[11px] text-[var(--text-secondary)]">
                       <label className="flex cursor-pointer items-center gap-1.5">
                         <input
                           type="checkbox"
                           checked={src.notifyTelegram}
                           disabled={!canManage || pending}
-                          onChange={(e) => handleToggle(src, { notifyTelegram: e.target.checked })}
+                          onChange={(e) =>
+                            handleToggle(src, { notifyTelegram: e.target.checked })
+                          }
                           className="h-3.5 w-3.5 rounded border"
                         />
                         <span>Telegram</span>
@@ -253,48 +299,76 @@ export function BulletinsWatchlist({
                         <span>Email</span>
                       </label>
                     </div>
-
-                    <label className="flex items-center justify-between gap-2">
-                      <span>Alert language:</span>
-                      <select
-                        value={src.languageFilter}
-                        disabled={!canManage || pending}
-                        onChange={(e) =>
-                          handleToggle(src, {
-                            languageFilter: e.target.value as BulletinLanguageFilter,
-                          })
-                        }
-                        className="rounded border px-2 py-1 text-[11px]"
-                      >
-                        <option value="all">All languages</option>
-                        <option value="english">English only</option>
-                        <option value="dhivehi">Dhivehi only</option>
-                      </select>
-                    </label>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
 
-      <p className="text-xs text-[var(--text-secondary)]">
-        Alerts respect each team member&apos;s personal Telegram and Email switches in{" "}
-        <Link href="/settings" className="font-semibold text-[var(--accent-primary)] underline">
-          Notification Settings
-        </Link>
-        .
-      </p>
+      {/* Section 2: Direct Official Portals (Manual Check) */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
+              Direct Official Portals (Manual Check)
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              These portals restrict automated cloud checks and open directly in your browser.
+              For scheduled prompts, add a recurring review obligation to your register.
+            </p>
+          </div>
+          <Link
+            href="/obligations"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-secondary)]"
+          >
+            Open Obligations Register &rarr;
+          </Link>
+        </div>
 
-      {/* Discovered Bulletins Feed */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {DIRECT_PORTALS.map((portal) => (
+            <a
+              key={portal.url}
+              href={portal.url}
+              target="_blank"
+              rel="noreferrer"
+              className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 transition hover:border-[var(--accent-primary)]"
+              style={{ boxShadow: "var(--card-shadow)" }}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
+                    {portal.category}
+                  </span>
+                  <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                    {portal.languages}
+                  </span>
+                </div>
+                <h3 className="mt-1.5 text-sm font-bold text-[var(--text-primary)]">
+                  {portal.name}
+                </h3>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  {portal.authority}
+                </p>
+              </div>
+              <span className="mt-3 inline-block text-xs font-semibold text-[var(--accent-primary)]">
+                Open Portal &rarr;
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Section 3: Recent Automated Gazette Publications */}
       <section
         className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]"
         style={{ boxShadow: "var(--card-shadow)" }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            Recent Official Publications ({filteredBulletins.length})
+            Recent Gazette Publications ({filteredBulletins.length})
           </h2>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -310,29 +384,20 @@ export function BulletinsWatchlist({
               onChange={(e) => setSourceFilter(e.target.value)}
               className="rounded-lg border px-2.5 py-1.5 text-xs"
             >
-              <option value="all">All Sources</option>
+              <option value="all">All Gazette Streams</option>
               {sources.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
             </select>
-            <select
-              value={langFilter}
-              onChange={(e) => setLangFilter(e.target.value)}
-              className="rounded-lg border px-2.5 py-1.5 text-xs"
-            >
-              <option value="all">All Languages</option>
-              <option value="english">English</option>
-              <option value="dhivehi">Dhivehi</option>
-            </select>
           </div>
         </div>
 
         {filteredBulletins.length === 0 ? (
           <p className="p-6 text-xs text-[var(--text-secondary)]">
-            No publications match the current filter. Click <strong>Check Official Portals Now</strong>{" "}
-            above if you have not run a sweep yet.
+            No publications match the current filter. Click{" "}
+            <strong>Check Automated Streams Now</strong> above to seed the new Gazette streams.
           </p>
         ) : (
           <ul className="divide-y divide-[var(--border-subtle)]">
