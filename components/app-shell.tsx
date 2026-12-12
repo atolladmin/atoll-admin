@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/obligations", label: "Obligations" },
   { href: "/assets", label: "Assets" },
   { href: "/calendar", label: "Calendar" },
+  { href: "/bulletins", label: "Bulletins" },
   { href: "/team", label: "Team" },
   { href: "/settings", label: "Settings" },
 ];

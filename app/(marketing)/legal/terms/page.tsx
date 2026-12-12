@@ -71,6 +71,9 @@ export default function TermsPage() {
             <strong>Industry Templates:</strong> Any pre-filled categories or example templates are
             starting administrative aids only, not definitive statutory compliance checklists.
           </li>
+          <li>
+            <strong>Official Bulletins Watchlist (Beta):</strong> Any automated checks of external government or regulatory portals are provided strictly on a best-effort informational basis. Portal outages, format changes, or language differences may delay or omit publications. You remain solely responsible for monitoring official regulatory channels directly.
+          </li>
         </ul>
       </section>
 
