@@ -26,7 +26,7 @@ export function RecordLegalAcceptanceButton() {
         type="button"
         disabled={pending}
         onClick={handleConfirm}
-        className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+        className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-foreground)] transition hover:opacity-90 disabled:opacity-60"
       >
         {pending ? "Recording..." : "Confirm & Record Acceptance (v1.0)"}
       </button>

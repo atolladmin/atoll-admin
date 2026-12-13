@@ -147,7 +147,7 @@ export function TeamManager({
                 <button
                   type="button"
                   onClick={() => copyText("latest-invite", inviteState.inviteUrl!)}
-                  className="rounded-md bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-md bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-foreground)]"
                 >
                   {copiedId === "latest-invite" ? "Copied!" : "Copy Invite Link"}
                 </button>
@@ -187,7 +187,7 @@ export function TeamManager({
             <button
               type="submit"
               disabled={inviting}
-              className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+              className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-60"
             >
               {inviting ? "Creating..." : "Create Invite"}
             </button>

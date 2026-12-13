@@ -107,7 +107,7 @@ export function NotificationSettingsPanel({
                 type="button"
                 disabled={isGenerating}
                 onClick={handleGenerateLink}
-                className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-60"
               >
                 {isGenerating ? "Generating secure link..." : "Connect Telegram Account"}
               </button>
@@ -121,7 +121,7 @@ export function NotificationSettingsPanel({
                     href={connectUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+                    className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90"
                   >
                     Open Telegram & Tap Start ↗
                   </a>
@@ -142,7 +142,7 @@ export function NotificationSettingsPanel({
               <button
                 type="submit"
                 disabled={testPending}
-                className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-60"
               >
                 {testPending ? "Sending..." : "Send Test Alert"}
               </button>
@@ -220,7 +220,7 @@ export function NotificationSettingsPanel({
           <button
             type="submit"
             disabled={prefPending}
-            className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+            className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-60"
           >
             {prefPending ? "Saving..." : "Save Preferences"}
           </button>

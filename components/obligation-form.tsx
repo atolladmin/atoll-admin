@@ -531,7 +531,7 @@ export function ObligationForm({
           <button
             type="submit"
             disabled={pending}
-            className="rounded-lg bg-[var(--accent-primary)] px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+            className="rounded-lg bg-[var(--accent-primary)] px-5 py-2 text-sm font-semibold text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-60"
           >
             {pending ? "Saving..." : existing ? "Save Changes" : "Save Obligation"}
           </button>

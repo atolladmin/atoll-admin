@@ -77,7 +77,7 @@ export function SignUpForm() {
         </p>
         <Link
           href="/auth/login"
-          className="inline-block rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+          className="inline-block rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90"
         >
           Go to Sign In
         </Link>
@@ -181,7 +181,7 @@ export function SignUpForm() {
       <button
         type="submit"
         disabled={isLoading || !acceptedLegal}
-        className="w-full rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-foreground)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isLoading ? "Creating account..." : "Create Free Pilot Account"}
       </button>

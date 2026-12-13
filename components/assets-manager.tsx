@@ -147,7 +147,7 @@ function AssetFormPanel({
           <button
             type="submit"
             disabled={pending}
-            className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+            className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-60"
           >
             {pending ? "Saving..." : editing ? "Save Changes" : "Create Asset"}
           </button>
@@ -200,7 +200,7 @@ export function AssetsManager({
                 setEditing(null);
                 setShowForm(true);
               }}
-              className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
+              className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90"
             >
               + Add Asset
             </button>

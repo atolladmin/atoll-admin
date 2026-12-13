@@ -93,7 +93,7 @@ export function ReminderDaysPicker({
               onClick={() => toggleDay(preset)}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                 active
-                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >

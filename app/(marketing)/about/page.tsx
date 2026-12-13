@@ -137,7 +137,7 @@ export default function AboutPage() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/auth/sign-up"
-            className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90"
           >
             Start Free Pilot
           </Link>

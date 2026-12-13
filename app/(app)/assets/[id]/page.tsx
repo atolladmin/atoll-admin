@@ -70,7 +70,7 @@ async function AssetDetailContent({
         {(ctx.role === "owner" || ctx.role === "admin") && (
           <Link
             href={`/obligations/new?assetId=${asset.id}`}
-            className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90"
           >
             + Add Obligation for {asset.name}
           </Link>

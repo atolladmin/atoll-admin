@@ -64,7 +64,7 @@ export function ObligationRenewalModal({
           setOutcome(recurrenceMode === "one_off" ? "completed" : "renewed");
           setOpen(true);
         }}
-        className="w-full rounded-xl bg-[var(--accent-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+        className="w-full rounded-xl bg-[var(--accent-primary)] px-5 py-3 text-sm font-semibold text-[var(--accent-foreground)] transition hover:opacity-90"
       >
         Mark as Renewed / Completed
       </button>
@@ -122,7 +122,7 @@ export function ObligationRenewalModal({
                         onClick={() => setOutcome(opt.id)}
                         className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
                           active
-                            ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
                             : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
@@ -230,7 +230,7 @@ export function ObligationRenewalModal({
                 <button
                   type="submit"
                   disabled={pending}
-                  className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                  className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-60"
                 >
                   {pending
                     ? "Saving..."

@@ -329,7 +329,7 @@ export function CsvImportWizard({
           <div className="flex flex-wrap gap-2 pt-1">
             <Link
               href="/obligations"
-              className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
+              className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90"
             >
               View Obligations Register
             </Link>
@@ -364,7 +364,7 @@ export function CsvImportWizard({
               type="button"
               disabled={pending || validEntries.length === 0}
               onClick={handleImport}
-              className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-foreground)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pending
                 ? "Importing..."

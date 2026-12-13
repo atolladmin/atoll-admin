@@ -24,7 +24,7 @@ async function InviteContent({ params }: { params: Promise<{ token: string }> })
         </p>
         <Link
           href="/dashboard"
-          className="inline-block rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white"
+          className="inline-block rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-foreground)]"
         >
           Go to Dashboard
         </Link>
@@ -78,7 +78,7 @@ async function InviteContent({ params }: { params: Promise<{ token: string }> })
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Link
               href="/auth/login"
-              className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-foreground)]"
             >
               Sign in
             </Link>

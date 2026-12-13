@@ -26,7 +26,7 @@ export function AcceptInviteButton({ token }: { token: string }) {
         type="button"
         disabled={pending}
         onClick={handleAccept}
-        className="w-full rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+        className="w-full rounded-lg bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-60"
       >
         {pending ? "Joining workspace..." : "Accept Invitation & Join Workspace"}
       </button>

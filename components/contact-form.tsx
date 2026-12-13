@@ -100,7 +100,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+        className="rounded-lg bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-foreground)] transition hover:opacity-90 disabled:opacity-60"
       >
         {pending ? "Sending..." : "Send Inquiry"}
       </button>

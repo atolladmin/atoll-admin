@@ -210,7 +210,7 @@ export function CalendarView({
                     <span
                       className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
                         isToday
-                          ? "bg-[var(--accent-primary)] text-white"
+                          ? "bg-[var(--accent-primary)] text-[var(--accent-foreground)]"
                           : "text-[var(--text-secondary)]"
                       }`}
                     >
@@ -328,7 +328,7 @@ export function CalendarView({
           <button
             type="button"
             onClick={handleCopy}
-            className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-foreground)] hover:opacity-90"
           >
             {copied ? "Copied!" : "Copy Feed URL"}
           </button>
