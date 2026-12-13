@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
 import { AssetsManager, type AssetCardItem } from "@/components/assets-manager";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 async function AssetsLoader() {
   const ctx = await getActiveWorkspaceContext();
@@ -28,12 +29,12 @@ async function AssetsLoader() {
     }
   }
 
-  const items: AssetCardItem[] = ((assetsRes.data ?? []) as Omit<AssetCardItem, "obligationCount">[]).map(
-    (a) => ({
-      ...a,
-      obligationCount: counts.get(a.id) ?? 0,
-    })
-  );
+  const items: AssetCardItem[] = (
+    (assetsRes.data ?? []) as Omit<AssetCardItem, "obligationCount">[]
+  ).map((a) => ({
+    ...a,
+    obligationCount: counts.get(a.id) ?? 0,
+  }));
 
   return (
     <AssetsManager
@@ -46,7 +47,7 @@ async function AssetsLoader() {
 
 export default function AssetsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading assets...</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading assets" />}>
       <AssetsLoader />
     </Suspense>
   );

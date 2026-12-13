@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
 import { getWorkspaceAssetsAndMembers } from "@/lib/obligations.server";
 import { TeamManager, type PendingInviteItem } from "@/components/team-manager";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 async function TeamLoader() {
   const ctx = await getActiveWorkspaceContext();
@@ -35,7 +36,9 @@ async function TeamLoader() {
     expiresAt: i.expires_at,
   }));
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://atoll-admin.vercel.app").replace(/\/$/, "");
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://atoll-admin.vercel.app"
+  ).replace(/\/$/, "");
 
   return (
     <TeamManager
@@ -51,7 +54,7 @@ async function TeamLoader() {
 
 export default function TeamPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-[var(--text-secondary)]">Loading team...</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading team" />}>
       <TeamLoader />
     </Suspense>
   );

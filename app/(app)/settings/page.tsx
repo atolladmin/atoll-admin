@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
 import { NotificationSettingsPanel } from "@/components/notification-settings-panel";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 async function SettingsLoader() {
   const ctx = await getActiveWorkspaceContext();
@@ -29,9 +30,7 @@ async function SettingsLoader() {
 
 export default function SettingsPage() {
   return (
-    <Suspense
-      fallback={<p className="text-sm text-[var(--text-secondary)]">Loading settings...</p>}
-    >
+    <Suspense fallback={<PageSkeleton label="Loading settings" />}>
       <SettingsLoader />
     </Suspense>
   );

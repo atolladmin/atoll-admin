@@ -7,6 +7,7 @@ import {
   ObligationsRegisterClient,
   type RegisterObligation,
 } from "@/components/obligations-register";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 async function ObligationsLoader() {
   const ctx = await getActiveWorkspaceContext();
@@ -27,13 +28,13 @@ async function ObligationsLoader() {
   const assetMap = new Map(lookup.assets.map((a) => [a.id, a.name]));
   const memberMap = new Map(lookup.members.map((m) => [m.userId, m.fullName]));
 
-  const rows: RegisterObligation[] = ((obRes.data ?? []) as Omit<RegisterObligation, "assetName" | "ownerName">[]).map(
-    (o) => ({
-      ...o,
-      assetName: o.asset_id ? assetMap.get(o.asset_id) ?? "Asset" : "Company-Wide",
-      ownerName: o.assigned_to ? memberMap.get(o.assigned_to) ?? "Unassigned" : "Unassigned",
-    })
-  );
+  const rows: RegisterObligation[] = (
+    (obRes.data ?? []) as Omit<RegisterObligation, "assetName" | "ownerName">[]
+  ).map((o) => ({
+    ...o,
+    assetName: o.asset_id ? assetMap.get(o.asset_id) ?? "Asset" : "Company-Wide",
+    ownerName: o.assigned_to ? memberMap.get(o.assigned_to) ?? "Unassigned" : "Unassigned",
+  }));
 
   return (
     <ObligationsRegisterClient
@@ -48,7 +49,7 @@ async function ObligationsLoader() {
 
 export default function ObligationsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading obligations...</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading obligations" />}>
       <ObligationsLoader />
     </Suspense>
   );

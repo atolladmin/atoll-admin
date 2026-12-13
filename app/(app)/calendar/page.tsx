@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getActiveWorkspaceContext } from "@/lib/workspace";
 import { getTodayInTimezone } from "@/lib/dates";
 import { CalendarView, type CalendarEventItem } from "@/components/calendar-view";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 async function CalendarLoader() {
   const ctx = await getActiveWorkspaceContext();
@@ -66,9 +67,13 @@ async function CalendarLoader() {
     }
   }
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://atoll-admin.vercel.app").replace(/\/$/, "");
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://atoll-admin.vercel.app"
+  ).replace(/\/$/, "");
   const icsToken = wsRes.data?.ics_token ?? "";
-  const icsUrl = icsToken ? `${appUrl}/api/calendar/${icsToken}` : "Run Step 1 SQL to generate token";
+  const icsUrl = icsToken
+    ? `${appUrl}/api/calendar/${icsToken}`
+    : "Calendar feed token not configured yet";
 
   return (
     <CalendarView
@@ -83,7 +88,7 @@ async function CalendarLoader() {
 
 export default function CalendarPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-[var(--text-secondary)]">Loading calendar...</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading calendar" />}>
       <CalendarLoader />
     </Suspense>
   );
